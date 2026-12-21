@@ -18,7 +18,7 @@ echo "Drift check: verifying doc consistency..."
 # Published = every tracked file except context/ (which is private and removed from the mirror,
 # and is allowed to hold machine-specific paths such as the publish script's source dir).
 # A /Users/... path in a published file is both an information leak and a dead link.
-echo "  [1/3] Machine-local paths in published files..."
+echo "  [1/5] Machine-local paths in published files..."
 # Build the needles dynamically and exclude this script, so the checker never matches its own
 # pattern/messages or scans itself. Two needles: macOS home dirs AND Linux home dirs — a
 # 2026-07-12 audit found a Linux home-dir path (from a cloud container) that the /Users/-only
@@ -37,7 +37,7 @@ else
 fi
 
 # --- Gate 2: English and Hindi string keys must match ---------------------------------------
-echo "  [2/3] String-key mirroring (English vs Hindi)..."
+echo "  [2/5] String-key mirroring (English vs Hindi)..."
 EN="app/src/main/res/values/strings.xml"
 HI="app/src/main/res/values-hi/strings.xml"
 KEYS_EN="$(grep -o 'name="[^"]*"' "$EN" | sort)"
@@ -53,7 +53,7 @@ fi
 # --- Gate 3: offline guarantee in the merged manifest (soft, only if a build exists) --------
 # The authoritative hard check is the dedicated CI step that runs after assembleRelease. Here we
 # only run it opportunistically when build output is already present, so local runs stay useful.
-echo "  [3/3] Offline guarantee (merged manifest, if built)..."
+echo "  [3/5] Offline guarantee (merged manifest, if built)..."
 shopt -s nullglob
 MANIFEST_DIRS=(app/build/intermediates/merged_manifest*/)
 if [ ${#MANIFEST_DIRS[@]} -eq 0 ]; then
@@ -63,6 +63,39 @@ elif grep -rq "android.permission.INTERNET" "${MANIFEST_DIRS[@]}"; then
   FAILED=1
 else
   echo "  OK: no INTERNET permission in the merged manifest."
+fi
+
+# --- Gate 4: no secrets in tracked files ------------------------------------------------------
+# Moved here from the Claude-only guard hook, so it covers every tool and CI. Prints file names
+# only, never the match. This script is skipped because it holds the patterns themselves.
+echo "  [4/5] Secrets in tracked files..."
+SECRET_RE='AIza[0-9A-Za-z_-]{35}|(^|[^A-Za-z0-9_-])sk-[A-Za-z0-9_-]{32,}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+# A signing password with a real value. The example file's CHANGE_ME and the build file's
+# lookups (keystoreProps..., betaPassword) are not values.
+SIGNING_RE='(store|key)Password[[:space:]]*=[[:space:]]*"?[^[:space:]"]'
+SECRET_HITS="$(git grep -lIE -e "$SECRET_RE" -- ':!scripts/drift_check.sh' || true)"
+SIGNING_HITS="$(git grep -nIiE -e "$SIGNING_RE" -- ':!scripts/drift_check.sh' ':!*guard.py' \
+  | grep -vE '=[[:space:]]*(CHANGE_ME|keystoreProps\.getProperty\(|betaPassword)' | cut -d: -f1 | sort -u || true)"
+if [ -n "$SECRET_HITS$SIGNING_HITS" ]; then
+  echo "  FAIL: something shaped like a secret is in:"
+  printf '%s\n' "$SECRET_HITS" "$SIGNING_HITS" | sed '/^$/d; s/^/        /'
+  echo "        Keep signing details in keystore.properties, which git ignores."
+  FAILED=1
+else
+  echo "  OK: no secrets in tracked files."
+fi
+
+# --- Gate 5: no source file asks for INTERNET -------------------------------------------------
+# Works without a build. The manifest's tools:node="remove" line is the protection itself.
+echo "  [5/5] Offline guarantee (source files)..."
+NET_HITS="$(git grep -nE 'android\.permission\.INTERNET' -- '*.kt' '*.kts' '*.xml' '*.java' \
+  | grep -v 'tools:node="remove"' || true)"
+if [ -n "$NET_HITS" ]; then
+  echo "  FAIL: INTERNET permission requested in source:"
+  echo "$NET_HITS" | sed 's/^/        /'
+  FAILED=1
+else
+  echo "  OK: no source file asks for INTERNET."
 fi
 
 if [ $FAILED -eq 0 ]; then
