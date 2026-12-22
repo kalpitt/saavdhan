@@ -60,6 +60,13 @@
             android:name=".system.overlay.OverlayCoachService"
             android:exported="false" />
 
+
+        <!-- Woken by Android when an app gains Accessibility or notification access. The permission
+             means only Android itself can start it. -->
+        <service
+            android:name=".system.watchdog.SettingsTriggerJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

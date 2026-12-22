@@ -2,7 +2,6 @@ package com.saavdhan.app.system.watchdog
 
 import android.content.Context
 import androidx.work.CoroutineWorker
-import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkerParameters
 import com.saavdhan.app.data.scanner.AppScanner
 import com.saavdhan.app.domain.model.RiskLevel
@@ -26,7 +25,7 @@ class NewAppScanWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        Watchdog.watchSettings(applicationContext, ExistingWorkPolicy.KEEP) // heal a lost trigger
+        SettingsTriggerJob.ensureScheduled(applicationContext) // e.g. forgotten at a reboot
 
         // Full assessment (same brain as the on-demand scan). Needed because an escalation —
         // an existing app gaining Accessibility/Device-Admin — is invisible to a name-only diff.
