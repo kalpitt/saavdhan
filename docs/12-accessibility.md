@@ -12,7 +12,7 @@ the edge case.
 | Check | Result |
 |---|---|
 | Android lint accessibility rules (missing content descriptions, etc.) | ✅ 0 issues |
-| Touch targets | ✅ All buttons 52–56dp tall and full-width; icon buttons are the 48dp Material default; result cards are full-width rows |
+| Touch targets | ✅ All buttons at least 52–56dp tall and full-width, and they grow with the text (heights were fixed until December 2026, which could clip long Hindi labels at the largest font); icon buttons are the 48dp Material default; result cards are full-width rows |
 | Font scaling at 1.5× | ✅ Verified on emulator: all screens reflow, nothing clips or overlaps (the layouts scroll and avoid fixed heights on text) |
 | Dark theme | ✅ Verified on emulator: risk-tinted banners, hero card, and warning icons stay legible |
 | Decorative icons | ✅ All decorative icons (warning triangles, check circle) set `contentDescription = null` so TalkBack skips them and reads the adjacent text; functional icons (back, settings) have proper labels |

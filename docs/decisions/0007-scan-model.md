@@ -26,6 +26,14 @@ The receiver was removed and replaced with the WorkManager approach above. *(Les
 background behaviour on-device; the docs' "exemption" list does not cover this case the way we
 assumed.)*
 
+## Revision (2026-12-22, after v0.7.0)
+- Home now **checks by itself when opened**. A "Scan" button was a decision the user didn't need.
+- Two best-effort extras sit on top of the 15-minute check: a one-time WorkManager trigger that
+  fires when Accessibility or notification access changes, and an install receiver registered while
+  our process is alive. Neither is verified on real phones yet, so the 15-minute check stays.
+- If the background check hasn't run for a long time, Home says so and offers the fix.
+- Still no foreground service and no Accessibility service of our own.
+
 ## Consequences
 - ✅ Reliably catches newly-installed dangerous apps in the background (within the ~15-min periodic
    window) **and** promptly whenever the user opens the app.

@@ -24,6 +24,8 @@ grep -i "android.permission.INTERNET" app/build/intermediates/merged_manifests/d
 | List of installed apps + their permissions | To detect danger | Held in memory during a scan only |
 | The user's language choice | To show Hindi/English | One local key in SharedPreferences |
 | Scan results | To show on screen | In memory; gone when the app closes |
+| Which apps were installed last time, and how risky each was | So the watchdog can spot what changed | One local file on the phone |
+| Apps the user marked "I know this app" | To stop repeating a false alarm | One local file on the phone |
 
 It collects **no** personal data, **no** identifiers, and writes **no** logs off-device. There is
 nowhere for data to go — there's no network.

@@ -52,7 +52,7 @@ correct before we ever ran the UI.
 
 ## Data flow of one scan
 
-1. User taps **Scan**. `ScanScreen` calls `ScanViewModel.scan()`.
+1. Home opens (or the user taps **Scan again**). `ScanScreen` asks `ScanViewModel` for a scan.
 2. `ScanViewModel` runs `AppScanner.scan()` on a **background thread** so the UI never freezes.
 3. `AppScanner` reads the real facts for each app into a plain `ScannedApp`, then asks
    `RiskEngine.assess()` for a verdict.

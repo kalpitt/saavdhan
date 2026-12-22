@@ -158,6 +158,12 @@ fun CleanupScreen(
                     total = plan.steps.size,
                     onAction = actionFor(step.id, packageName, context, coachAccessibility, coachDeviceAdmin, viewModel::onUninstallRequested),
                     onSkip = if (step.id == CleanupStepId.ISOLATE) viewModel::skipIsolation else null,
+                    // Offered only on the steps the helper can float over, and never pushed.
+                    onEnableHelper = if (coachesStep(step.id) && !OverlayCoach.isAvailable(context)) {
+                        { OverlayCoach.requestPermission(context) }
+                    } else {
+                        null
+                    },
                     onFallback = fallbackFor(step.id, packageName, context, viewModel::onUninstallRequested),
                     uninstallPhase = if (step.id == CleanupStepId.UNINSTALL) viewModel.uninstallPhase else UninstallPhase.IDLE,
                     appLabel = label
@@ -222,6 +228,7 @@ private fun StepCard(
     total: Int,
     onAction: (() -> Unit)?,
     onSkip: (() -> Unit)?,
+    onEnableHelper: (() -> Unit)?,
     onFallback: (() -> Unit)?,
     uninstallPhase: UninstallPhase,
     appLabel: String
@@ -323,6 +330,11 @@ private fun StepCard(
                         onSkip?.let {
                             TextButton(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                                 Text(stringResource(R.string.step_isolate_skip), style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                        onEnableHelper?.let {
+                            TextButton(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                                Text(stringResource(R.string.enable_helper), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                         // Plan B when the one-tap screen doesn't open (some phones ignore it silently).
@@ -490,6 +502,10 @@ private fun CleanupStepId.hintRes(): Int? = when (this) {
     CleanupStepId.UNINSTALL -> R.string.step_uninstall_hint
     else -> null
 }
+
+/** The steps where a floating reminder of "which switch?" helps, because they happen in Settings. */
+private fun coachesStep(id: CleanupStepId): Boolean =
+    id == CleanupStepId.DISABLE_ACCESSIBILITY || id == CleanupStepId.REMOVE_ADMIN
 
 /** Builds the click action for a step's button (the one-tap deep link, plus the overlay coach). */
 private fun actionFor(
