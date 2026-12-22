@@ -48,6 +48,7 @@ object RiskEngine {
         RiskSignal.DEVICE_ADMIN to 40,
         RiskSignal.HIDDEN_ICON to 40,
         RiskSignal.LURE_LABEL to 30,
+        RiskSignal.SMS_ACCESS_SIDELOADED to 30,
         RiskSignal.INSTALL_PACKAGES_REQUESTED to 25,
         RiskSignal.NOTIFICATION_LISTENER to 20,
         RiskSignal.SMS_ACCESS to 10,
@@ -115,7 +116,16 @@ object RiskEngine {
         if (app.hasAccessibilityEnabled) add(RiskSignal.ACCESSIBILITY)
         if (app.isDeviceAdmin) add(RiskSignal.DEVICE_ADMIN)
         // Granted SMS access is the dangerous state (that's where OTPs can be read).
-        if (app.smsGranted) add(RiskSignal.SMS_ACCESS)
+        // From outside a store it is enough on its own to steal money, so it weighs far more.
+        if (app.smsGranted) {
+            add(
+                if (app.installSource == InstallSource.SIDELOADED) {
+                    RiskSignal.SMS_ACCESS_SIDELOADED
+                } else {
+                    RiskSignal.SMS_ACCESS
+                }
+            )
+        }
         // Sideloaded app that requests SMS is a warning sign (even if not granted yet).
         if (app.installSource == InstallSource.SIDELOADED &&
             app.requestsSms && !app.smsGranted

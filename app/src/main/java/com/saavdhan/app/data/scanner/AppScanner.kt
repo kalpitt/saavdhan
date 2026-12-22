@@ -46,7 +46,8 @@ internal data class FetchOutcome<T>(val items: List<T>, val partial: Boolean)
  * So we take a cheap [names] count first (flags=0 → tiny per-app payload, fits the limit), then try
  * [bulk]. We trust the bulk result only if it didn't throw AND returned at least [trustRatio] of the
  * names. Otherwise we fall back to fetching each app individually via [perName] (one bounded Binder
- * call each), skipping any that fail and reporting `partial = true`.
+ * call each), skipping any that fail and reporting `partial = true`. When [nameOf] is given, the few
+ * apps a trusted bulk result left out are fetched one by one, so none is dropped in silence.
  *
  * Pure and Android-free (generic over T) so every branch is unit-tested on the JVM without a device.
  */
@@ -54,7 +55,8 @@ internal fun <T> resilientPackageFetch(
     names: () -> List<String>,
     bulk: () -> List<T>,
     perName: (String) -> T?,
-    trustRatio: Double = 0.95
+    trustRatio: Double = 0.95,
+    nameOf: ((T) -> String)? = null
 ): FetchOutcome<T> {
     val keys = try {
         names()
@@ -68,7 +70,11 @@ internal fun <T> resilientPackageFetch(
         null
     }
     if (bulkItems != null && bulkItems.size >= keys.size * trustRatio) {
-        return FetchOutcome(bulkItems, partial = false)
+        if (nameOf == null) return FetchOutcome(bulkItems, partial = false)
+        // "At least 95%" could still hide one scam app on a 300-app phone. Fetch exactly the
+        // missing ones. One we still can't read was usually uninstalled a moment ago: not partial.
+        val got = bulkItems.mapTo(HashSet()) { nameOf(it) }
+        return FetchOutcome(bulkItems + keys.filter { it !in got }.mapNotNull { perName(it) }, partial = false)
     }
     val recovered = keys.mapNotNull { perName(it) }
     return FetchOutcome(recovered, partial = recovered.size < keys.size)
@@ -88,21 +94,9 @@ class AppScanner(private val context: Context) {
      * decoyapp test fixture (same package name as a demo entry) could never alert as "new".
      */
     suspend fun scan(includeDemoFixtures: Boolean = true): ScanResult = withContext(Dispatchers.IO) {
-        val accessibilityPackages = try {
-            enabledAccessibilityPackages()
-        } catch (e: Exception) {
-            emptySet()
-        }
-        val adminPackages = try {
-            activeDeviceAdminPackages()
-        } catch (e: Exception) {
-            emptySet()
-        }
-        val notificationListenerPackages = try {
-            enabledNotificationListenerPackages()
-        } catch (e: Exception) {
-            emptySet()
-        }
+        val accessibilityPackages = orEmpty { enabledAccessibilityPackages() }
+        val adminPackages = orEmpty { activeDeviceAdminPackages() }
+        val notificationListenerPackages = orEmpty { enabledNotificationListenerPackages() }
         val myPackage = context.packageName
 
         // Resilient fetch: one fast bulk call, but degrade to a per-package fetch (and mark the scan
@@ -116,8 +110,13 @@ class AppScanner(private val context: Context) {
                 } catch (e: Exception) {
                     null
                 }
-            }
+            },
+            nameOf = { it.packageName }
         )
+        // No phone has zero apps. Fail loudly (the UI offers "try again", the watchdog retries)
+        // rather than reporting "no dangerous apps found" about a phone we never saw.
+        check(packages.items.isNotEmpty()) { "The phone returned no installed apps" }
+
         val assessed = packages.items
             .mapNotNull { info ->
                 try {
@@ -150,7 +149,37 @@ class AppScanner(private val context: Context) {
     suspend fun assessSingle(packageName: String): AssessedApp? = withContext(Dispatchers.IO) {
         if (packageName == context.packageName) return@withContext null
         val info = packageInfo(packageName) ?: return@withContext null
-        assessInfo(info, enabledAccessibilityPackages(), activeDeviceAdminPackages(), enabledNotificationListenerPackages(), context.packageName)
+        assessInfo(
+            info,
+            orEmpty { enabledAccessibilityPackages() },
+            orEmpty { activeDeviceAdminPackages() },
+            orEmpty { enabledNotificationListenerPackages() },
+            context.packageName
+        )
+    }
+
+    /**
+     * The one honest answer to "is it gone?". [assessSingle] also returns null when an app merely
+     * can't be read, and telling someone their spyware was removed when it wasn't is the worst
+     * mistake we could make. So only Android's explicit "no such app" counts as gone.
+     */
+    fun isInstalled(packageName: String): Boolean = try {
+        pm.getPackageInfo(packageName, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    } catch (e: Exception) {
+        true
+    }
+
+    /** True for the pretend threats [scan] adds on an emulator debug build. */
+    fun isDemoFixture(packageName: String): Boolean =
+        BuildConfig.DEBUG && isEmulator() && demoApps().any { it.app.packageName == packageName }
+
+    private fun orEmpty(read: () -> Set<String>): Set<String> = try {
+        read()
+    } catch (e: Exception) {
+        emptySet()
     }
 
     /** Build the facts for one package and run the brain over them. Shared by full and single scans. */
@@ -188,7 +217,6 @@ class AppScanner(private val context: Context) {
         }
 
         val hashes = getSignatureHashes(info)
-        android.util.Log.d("SaavdhanScanner", "App: $pkg, Signature Hash: $hashes")
 
         var impersonates = KnownApps.isImpersonating(label, pkg, isSystem, src)
 
@@ -270,18 +298,36 @@ class AppScanner(private val context: Context) {
         return list.map { it.packageName }
     }
 
+    /**
+     * Everything we can read about one app. An app can stuff its manifest until the full answer is
+     * too big for Android to deliver; without the retry it would drop out of the scan unseen. So on
+     * failure ask for less: permissions only (enough for most signals), then the bare minimum.
+     */
     @Suppress("DEPRECATION")
     private fun packageInfo(packageName: String): PackageInfo? = try {
+        fullPackageInfo(packageName)
+    } catch (e: PackageManager.NameNotFoundException) {
+        null
+    } catch (e: Exception) {
+        try {
+            pm.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
+        } catch (e: PackageManager.NameNotFoundException) {
+            null
+        } catch (e: Exception) {
+            pm.getPackageInfo(packageName, 0)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun fullPackageInfo(packageName: String): PackageInfo {
         val flags = PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNATURES or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             pm.getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(PackageManager.GET_PERMISSIONS.toLong() or PackageManager.GET_SIGNING_CERTIFICATES.toLong() or PackageManager.GET_ACTIVITIES.toLong() or PackageManager.GET_SERVICES.toLong()))
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             pm.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS or PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES)
         } else {
             pm.getPackageInfo(packageName, flags)
         }
-    } catch (e: PackageManager.NameNotFoundException) {
-        null
     }
 
     @Suppress("DEPRECATION")
@@ -340,7 +386,13 @@ class AppScanner(private val context: Context) {
         } catch (e: Exception) {
             null
         }
-        return InstallerClassifier.classify(installer)
+        // A maker's own store comes built into the phone; a scam app posing as an installer doesn't.
+        val installerIsSystem = installer != null && try {
+            isSystemApp(pm.getApplicationInfo(installer, 0))
+        } catch (e: Exception) {
+            false
+        }
+        return InstallerClassifier.classify(installer, installerIsSystem)
     }
 
     @Suppress("DEPRECATION")

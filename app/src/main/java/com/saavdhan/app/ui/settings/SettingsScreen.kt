@@ -10,18 +10,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
@@ -30,27 +27,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.saavdhan.app.BuildConfig
 import com.saavdhan.app.R
 import com.saavdhan.app.i18n.LocaleManager
 import com.saavdhan.app.system.battery.BatteryStatus
 import com.saavdhan.app.system.deeplink.SettingsDeepLinks
 import com.saavdhan.app.system.watchdog.InstalledAppsSnapshot
+import com.saavdhan.app.system.watchdog.ThreatNotifier
+import com.saavdhan.app.ui.components.BackTopBar
 import com.saavdhan.app.ui.components.InfoCard
 import com.saavdhan.app.ui.components.PrimaryButton
+import com.saavdhan.app.ui.components.SecondaryButton
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     currentLanguage: String,
     onChooseLanguage: (String) -> Unit,
+    onTurnOnAlerts: () -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val batteryExempt = remember { mutableStateOf(BatteryStatus.isExempt(context)) }
+    val alertsAllowed = remember { mutableStateOf(ThreatNotifier.alertsAllowed(context)) }
     val lastRunMillis = remember { mutableStateOf(InstalledAppsSnapshot.getLastRunMillis(context)) }
 
     // Check battery status every time the screen resumes (user returns from system Settings)
@@ -59,6 +62,7 @@ fun SettingsScreen(
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 batteryExempt.value = BatteryStatus.isExempt(context)
+                alertsAllowed.value = ThreatNotifier.alertsAllowed(context)
                 lastRunMillis.value = InstalledAppsSnapshot.getLastRunMillis(context)
             }
         }
@@ -67,24 +71,13 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
-            )
-        }
+        topBar = { BackTopBar(stringResource(R.string.settings_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -106,6 +99,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(12.dp))
 
             Text(stringResource(R.string.settings_protection_title), style = MaterialTheme.typography.titleLarge)
+            AlertsCard(allowed = alertsAllowed.value, onTurnOnAlerts = onTurnOnAlerts, context = context)
+            Spacer(Modifier.height(8.dp))
             BatteryOptimizationCard(
                 isExempt = batteryExempt.value,
                 lastRunMillis = lastRunMillis.value,
@@ -121,7 +116,28 @@ fun SettingsScreen(
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge)
             InfoCard(text = stringResource(R.string.settings_offline_note))
+            Text(
+                stringResource(R.string.settings_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
+    }
+}
+
+/** Are warnings able to arrive? A test alert proves it, which matters most on phones we can't test. */
+@Composable
+private fun AlertsCard(allowed: Boolean, onTurnOnAlerts: () -> Unit, context: Context) {
+    if (allowed) {
+        InfoCard(text = stringResource(R.string.settings_alerts_on))
+        SecondaryButton(
+            text = stringResource(R.string.test_alert_button),
+            onClick = { ThreatNotifier.notifyTest(context) }
+        )
+    } else {
+        Text(stringResource(R.string.prot_alerts_title), style = MaterialTheme.typography.titleMedium)
+        InfoCard(text = stringResource(R.string.prot_alerts_body))
+        PrimaryButton(text = stringResource(R.string.alerts_turn_on), onClick = onTurnOnAlerts)
     }
 }
 
@@ -130,11 +146,12 @@ private fun LanguageOption(label: String, selected: Boolean, onClick: () -> Unit
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick)
-            .padding(vertical = 8.dp),
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        RadioButton(selected = selected, onClick = onClick)
+        RadioButton(selected = selected, onClick = null) // the whole row is the button
+        Spacer(Modifier.width(12.dp))
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
@@ -183,8 +200,7 @@ private fun OemWarningCard(context: Context, intents: List<android.content.Inten
     Column {
         Text(
             stringResource(R.string.settings_oem_warning_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.error
+            style = MaterialTheme.typography.titleMedium
         )
         Spacer(Modifier.height(4.dp))
         InfoCard(text = stringResource(R.string.settings_oem_warning_body, manufacturer))

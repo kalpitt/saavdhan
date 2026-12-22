@@ -17,24 +17,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -62,6 +63,9 @@ import com.saavdhan.app.domain.model.RiskLevel
 import com.saavdhan.app.system.deeplink.SettingsDeepLinks
 import com.saavdhan.app.system.overlay.OverlayCoach
 import com.saavdhan.app.ui.color
+import com.saavdhan.app.ui.components.BackTopBar
+import com.saavdhan.app.ui.components.EmergencyCard
+import com.saavdhan.app.ui.components.ExpandRow
 import com.saavdhan.app.ui.components.InfoCard
 import com.saavdhan.app.ui.components.NumberBadge
 import com.saavdhan.app.ui.components.PrimaryButton
@@ -73,17 +77,19 @@ import com.saavdhan.app.ui.components.SecondaryButton
  * the user actually does them — no "mark complete" button to get wrong. The reactive logic lives
  * in the pure [com.saavdhan.app.domain.cleanup.CleanupEngine]; this file only renders it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CleanupScreen(
     viewModel: CleanupViewModel,
     packageName: String,
-    onBack: () -> Unit
+    otherThreatsRemain: Boolean,
+    onBack: () -> Unit,
+    onFinish: () -> Unit,
+    onOpenHelp: () -> Unit
 ) {
     val context = LocalContext.current
 
     // Start once for this package…
-    LaunchedEffect(packageName) { viewModel.start(packageName) }
+    LaunchedEffect(packageName, otherThreatsRemain) { viewModel.start(packageName, otherThreatsRemain) }
 
     // …and re-check on every ON_RESUME so returning from Settings updates the checklist.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -117,19 +123,7 @@ fun CleanupScreen(
     val coachDeviceAdmin = stringResource(R.string.coach_device_admin, label)
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.cleanup_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(R.string.back)
-                        )
-                    }
-                }
-            )
-        }
+        topBar = { BackTopBar(stringResource(R.string.cleanup_title), onBack) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -163,36 +157,58 @@ fun CleanupScreen(
                     number = index + 1,
                     total = plan.steps.size,
                     onAction = actionFor(step.id, packageName, context, coachAccessibility, coachDeviceAdmin, viewModel::onUninstallRequested),
+                    onSkip = if (step.id == CleanupStepId.ISOLATE) viewModel::skipIsolation else null,
                     onFallback = fallbackFor(step.id, packageName, context, viewModel::onUninstallRequested),
                     uninstallPhase = if (step.id == CleanupStepId.UNINSTALL) viewModel.uninstallPhase else UninstallPhase.IDLE,
                     appLabel = label
                 )
             }
 
-            // The app resists normal removal (still installed + still Device Admin) → escalate.
-            if (plan.showSafeModeEscalation) {
+            if (plan.threatRemoved) {
                 Spacer(Modifier.height(4.dp))
-                WarningCard(
-                    title = stringResource(R.string.safe_mode_title),
-                    body = stringResource(R.string.safe_mode_desc)
+                if (viewModel.otherThreatsRemain) {
+                    WarningCard(
+                        title = stringResource(R.string.cleanup_more_title),
+                        body = stringResource(R.string.cleanup_more_body)
+                    )
+                }
+                PrimaryButton(text = stringResource(R.string.cleanup_finish), onClick = onFinish)
+                // This is when people discover the missing money.
+                EmergencyCard(onClick = onOpenHelp)
+            } else {
+                // Safe Mode and factory reset are frightening to read next to step 1, so they stay
+                // behind one row, which opens itself once the app has shown it resists removal.
+                // Spyware that slams Settings shut leaves no trace we can detect, so the row is
+                // always there for the user to open.
+                val resists = plan.showSafeModeEscalation || viewModel.uninstallPhase == UninstallPhase.NOT_REMOVED
+                var opened by rememberSaveable { mutableStateOf(false) }
+                val showTrouble = opened || resists
+                Spacer(Modifier.height(4.dp))
+                if (!resists) {
+                    ExpandRow(
+                        title = stringResource(R.string.cleanup_trouble),
+                        expanded = opened,
+                        onToggle = { opened = !opened }
+                    )
+                }
+                if (showTrouble) {
+                    WarningCard(
+                        title = stringResource(R.string.safe_mode_title),
+                        body = stringResource(R.string.safe_mode_desc)
+                    )
+                    WarningCard(
+                        title = stringResource(R.string.factory_reset_title),
+                        body = stringResource(R.string.factory_reset_desc),
+                        actionLabel = stringResource(R.string.factory_reset_action),
+                        onAction = { SettingsDeepLinks.launch(context, SettingsDeepLinks.mainSettings()) }
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                SecondaryButton(
+                    text = stringResource(R.string.cleanup_recheck),
+                    onClick = { viewModel.refresh() }
                 )
             }
-
-            // Quiet last-resort, only while the app is still on the phone.
-            if (!plan.threatRemoved) {
-                WarningCard(
-                    title = stringResource(R.string.factory_reset_title),
-                    body = stringResource(R.string.factory_reset_desc),
-                    actionLabel = stringResource(R.string.factory_reset_action),
-                    onAction = { SettingsDeepLinks.launch(context, SettingsDeepLinks.mainSettings()) }
-                )
-            }
-
-            Spacer(Modifier.height(8.dp))
-            SecondaryButton(
-                text = stringResource(R.string.cleanup_recheck),
-                onClick = { viewModel.refresh() }
-            )
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -205,6 +221,7 @@ private fun StepCard(
     number: Int,
     total: Int,
     onAction: (() -> Unit)?,
+    onSkip: (() -> Unit)?,
     onFallback: (() -> Unit)?,
     uninstallPhase: UninstallPhase,
     appLabel: String
@@ -301,6 +318,11 @@ private fun StepCard(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                            }
+                        }
+                        onSkip?.let {
+                            TextButton(onClick = it, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                                Text(stringResource(R.string.step_isolate_skip), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                         // Plan B when the one-tap screen doesn't open (some phones ignore it silently).
@@ -441,6 +463,7 @@ private fun CleanupStepId.titleRes(): Int = when (this) {
     CleanupStepId.DISABLE_ACCESSIBILITY -> R.string.step_accessibility_title
     CleanupStepId.REMOVE_ADMIN -> R.string.step_admin_title
     CleanupStepId.UNINSTALL -> R.string.step_uninstall_title
+    CleanupStepId.RECONNECT -> R.string.step_reconnect_title
     CleanupStepId.SECURE_ACCOUNTS -> R.string.step_secure_title
 }
 
@@ -449,12 +472,13 @@ private fun CleanupStepId.descRes(): Int = when (this) {
     CleanupStepId.DISABLE_ACCESSIBILITY -> R.string.step_accessibility_desc
     CleanupStepId.REMOVE_ADMIN -> R.string.step_admin_desc
     CleanupStepId.UNINSTALL -> R.string.step_uninstall_desc
+    CleanupStepId.RECONNECT -> R.string.step_reconnect_desc
     CleanupStepId.SECURE_ACCOUNTS -> R.string.step_secure_desc
 }
 
 /** The deep-link action button label, or null for steps the user does without leaving the app. */
 private fun CleanupStepId.actionRes(): Int? = when (this) {
-    CleanupStepId.ISOLATE -> R.string.step_isolate_action
+    CleanupStepId.ISOLATE, CleanupStepId.RECONNECT -> R.string.step_isolate_action
     CleanupStepId.DISABLE_ACCESSIBILITY -> R.string.action_accessibility
     CleanupStepId.REMOVE_ADMIN -> R.string.action_device_admin
     CleanupStepId.UNINSTALL -> R.string.action_uninstall
@@ -462,7 +486,7 @@ private fun CleanupStepId.actionRes(): Int? = when (this) {
 }
 
 private fun CleanupStepId.hintRes(): Int? = when (this) {
-    CleanupStepId.ISOLATE -> R.string.step_isolate_hint
+    CleanupStepId.ISOLATE, CleanupStepId.RECONNECT -> R.string.step_isolate_hint
     CleanupStepId.UNINSTALL -> R.string.step_uninstall_hint
     else -> null
 }
@@ -476,8 +500,8 @@ private fun actionFor(
     coachDeviceAdmin: String,
     onUninstallRequested: () -> Unit
 ): (() -> Unit)? = when (id) {
-    CleanupStepId.ISOLATE -> {
-        { SettingsDeepLinks.launch(context, SettingsDeepLinks.airplaneSettings()) }
+    CleanupStepId.ISOLATE, CleanupStepId.RECONNECT -> {
+        { SettingsDeepLinks.launch(context, SettingsDeepLinks.airplaneSettings(), SettingsDeepLinks.mainSettings()) }
     }
     CleanupStepId.DISABLE_ACCESSIBILITY -> {
         {

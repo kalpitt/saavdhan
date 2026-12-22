@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what is needed outside Compose. The app's real palette is ui/theme/Theme.kt. -->
+<resources>
+    <color name="brand">#00695C</color>
+    <color name="brand_fixed">#00695C</color>
+    <color name="window_background">#F5FAF8</color>
+</resources>

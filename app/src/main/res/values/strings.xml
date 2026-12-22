@@ -3,16 +3,12 @@
     <string name="app_name">Saavdhan</string>
 
     <!-- Language onboarding -->
-    <string name="choose_language">Choose your language</string>
-    <string name="choose_language_sub">You can change this later in Settings.</string>
+    <string name="choose_language">Choose your language\nअपनी भाषा चुनें</string>
+    <string name="choose_language_sub">You can change this later in Settings.\nआप इसे बाद में सेटिंग में बदल सकते हैं।</string>
     <string name="lang_english">English</string>
     <string name="lang_hindi">हिन्दी</string>
 
     <!-- Scan home -->
-    <string name="home_subtitle">Check your phone for dangerous apps</string>
-    <string name="home_offline_note">🛡️ Works fully offline — nothing ever leaves your phone.</string>
-    <string name="detail_not_found">This app is no longer in the scan results. Go back and scan again to see the latest picture.</string>
-    <string name="scan_button">Scan my phone</string>
     <string name="scanning">Scanning…</string>
     <string name="scan_again">Scan again</string>
     <string name="scan_slow_note">Lots of apps to check — this can take a minute. Everything is fine.</string>
@@ -65,7 +61,7 @@
     <string name="detail_why_title">Why this looks risky</string>
     <string name="detail_also_noticed">Also noticed</string>
     <string name="detail_what_title">What this app could do</string>
-    <string name="detail_what_critical">This app has the exact powers that banking-scam spyware uses: it can watch your screen, read your OTPs, and stop you from removing it. If you did not install it on purpose, treat it as dangerous and remove it.</string>
+    <string name="detail_what_critical">This app has powers that banking-scam spyware uses. Apps like this can watch your screen, read your OTPs, and stop you from removing them. If you did not install it on purpose, treat it as dangerous and remove it.</string>
     <string name="detail_what_high">This app holds powerful permissions that scam apps often misuse. If you do not clearly recognise and trust it, you should remove it.</string>
     <string name="detail_what_suspicious">This app shows one warning sign. It may be perfectly fine if it is something you installed on purpose — like a password manager or a screen reader. Check that you recognise it.</string>
     <string name="detail_what_low">We did not find strong warning signs for this app.</string>
@@ -157,7 +153,7 @@
     <string name="cleanup_done_desc">Well done. One last thing: secure your accounts from another device.</string>
 
     <string name="safe_mode_title">Still won\'t go away?</string>
-    <string name="safe_mode_desc">Some scam apps block these screens. Restart your phone in Safe Mode — it turns off all downloaded apps so you can remove this one. Press and hold the power button, then press and hold \"Power off\" until \"Reboot to safe mode\" appears, and tap OK.</string>
+    <string name="safe_mode_desc">Some scam apps close these screens before you can act. Safe Mode stops every downloaded app, so this one cannot interfere.\n\n1. Press and hold the power button. Then press and hold \"Power off\" until \"Safe mode\" appears, and tap OK. (Some phones do this differently. A phone shop can help.)\n2. Saavdhan will be off too, so remember this: open Settings, then Apps, tap the dangerous app, and tap Uninstall.\n3. Restart the phone normally.</string>
 
     <string name="factory_reset_title">Last resort: factory reset</string>
     <string name="factory_reset_desc">If nothing else works, a factory reset erases the phone and removes the app. Back up your photos to a computer first. Then open Settings and search for \"Reset\".</string>
@@ -169,4 +165,77 @@
     <string name="deeplink_degraded_generic">Could not open the exact screen, so Settings is open instead — please find it from there.</string>
     <string name="deeplink_degraded_device_admin">Could not open the exact screen. In Settings, look for Security → Device admin apps.</string>
     <string name="deeplink_degraded_autostart">Could not open the exact screen. In Settings, look for Battery or Auto-start app settings.</string>
+
+    <!-- Welcome page (once, after the language) -->
+    <string name="welcome_title">Saavdhan looks after this phone</string>
+    <string name="welcome_point_find">Finds scam apps that steal OTPs and money</string>
+    <string name="welcome_point_fix">Helps you remove them, one step at a time</string>
+    <string name="welcome_point_offline">Works without internet. Nothing leaves your phone.</string>
+    <string name="welcome_alerts_body">Turn on alerts, so Saavdhan can warn you about a dangerous app even when it is closed.</string>
+    <string name="welcome_start">Check my phone</string>
+    <string name="alerts_turn_on">Turn on alerts</string>
+    <string name="not_now">Not now</string>
+
+    <!-- Home: result summary -->
+    <string name="result_checked_count">%1$d apps checked</string>
+    <string name="result_only_mild_body">The apps below are probably fine, but worth a quick look.</string>
+    <string name="result_partial_title">We could not check every app</string>
+    <string name="result_fix_worst">Fix the most dangerous one first</string>
+    <string name="known_section">Apps you said you know (%1$d)</string>
+
+    <!-- Home: things that would stop a warning from arriving -->
+    <string name="prot_alerts_title">Alerts are off</string>
+    <string name="prot_alerts_body">If a scam app gets on this phone, Saavdhan has no way to warn you.</string>
+    <string name="prot_stopped_title">This phone stopped our background check</string>
+    <string name="prot_stopped_body">For a day or more, Saavdhan could not look for new scam apps. On the next screen, find Saavdhan and allow it to run in the background.</string>
+    <string name="prot_battery_title">Keep the protection running</string>
+    <string name="prot_battery_body">To save battery, your phone may pause Saavdhan. On the next screen, find Saavdhan and allow it.</string>
+    <string name="prot_fix">Fix this</string>
+    <string name="prot_later">Later</string>
+
+    <!-- Emergency help. 1930 is the national cyber crime helpline (India). -->
+    <string name="help_card_title">Someone rushing you on a call? Money gone?</string>
+    <string name="help_card_action">See what to do right now</string>
+    <string name="help_title">Get help now</string>
+    <string name="help_hangup_title">Hang up the call</string>
+    <string name="help_hangup_body">No bank, police officer or company will ask you to install an app, share an OTP, or stay on a call. Nobody can arrest you over a video call.</string>
+    <string name="help_1930_title">Money gone? Call 1930</string>
+    <string name="help_1930_body">This is India\'s national cyber crime helpline. Call right away. The sooner you call, the better the chance of stopping the money.</string>
+    <string name="help_1930_button">Call 1930</string>
+    <string name="help_bank_title">Call your bank</string>
+    <string name="help_bank_body">Use the number printed on the back of your card, not one that someone sent you. Ask them to block your cards, UPI and net banking.</string>
+    <string name="help_app_title">Remove the app they sent</string>
+    <string name="help_app_body">If you installed an app someone sent you, Saavdhan can help you find it and remove it.</string>
+    <string name="help_report_title">Make a complaint</string>
+    <string name="help_report_body">On another phone or computer, go to cybercrime.gov.in. Keep the messages and screenshots as proof.</string>
+    <string name="help_airplane_note">Airplane mode is on, so calls will not go through. Turn it off to call, or use another phone.</string>
+    <string name="help_dial_failed">This phone could not start the call. Dial 1930 from any phone.</string>
+
+    <!-- App detail: extra states -->
+    <string name="detail_installed_when">Installed: %1$s</string>
+    <string name="detail_what_not_yet">This app looks like a scam, but it does not control your phone yet. Do not open it, and do not tap Allow on anything it asks. Remove it now.</string>
+    <string name="detail_know_title">Do you know this app?</string>
+    <string name="detail_know_body">It may be perfectly fine. Did you install it yourself, on purpose?</string>
+    <string name="detail_know_yes">Yes, I know this app</string>
+    <string name="detail_know_no">No, help me remove it</string>
+    <string name="detail_known_note">You said you know this app. If it changes or gets new powers, we will point it out again.</string>
+    <string name="detail_known_undo">I am not sure any more</string>
+    <string name="detail_gone">This app is not on your phone any more.</string>
+    <string name="detail_unreadable">We could not read this app\'s details. Open its settings page to check it or uninstall it.</string>
+
+    <!-- Guided cleanup: extra steps -->
+    <string name="step_isolate_skip">Skip this step</string>
+    <string name="step_reconnect_title">Turn Airplane mode off</string>
+    <string name="step_reconnect_desc">The app is gone. Turn Airplane mode off so your calls and messages work again.</string>
+    <string name="cleanup_trouble">Stuck? The app will not go away</string>
+    <string name="cleanup_more_title">One more thing to remove</string>
+    <string name="cleanup_more_body">Another dangerous app is still on this phone. If Airplane mode is on, keep it on until that app is gone too.</string>
+    <string name="cleanup_finish">Check the phone again</string>
+
+    <!-- Settings: alerts -->
+    <string name="settings_alerts_on">Alerts are on.</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="test_alert_button">Send a test alert</string>
+    <string name="test_alert_title">This is only a test</string>
+    <string name="test_alert_text">Alerts work on this phone. If Saavdhan finds a dangerous app, it will warn you like this.</string>
 </resources>

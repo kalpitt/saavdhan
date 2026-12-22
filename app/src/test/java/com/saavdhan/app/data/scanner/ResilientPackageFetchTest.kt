@@ -90,6 +90,24 @@ class ResilientPackageFetchTest {
     }
 
     @Test
+    fun `a trusted bulk result that left one app out fetches exactly that app`() {
+        val perNameCalls = mutableListOf<String>()
+        val all = (1..100).map { "app$it" }
+        val out = resilientPackageFetch(
+            names = { all },
+            bulk = { all - "app42" }, // 99% is trusted, but the missing one could be the scam app
+            perName = {
+                perNameCalls += it
+                it
+            },
+            nameOf = { it }
+        )
+        assertEquals(all.toSet(), out.items.toSet())
+        assertEquals(listOf("app42"), perNameCalls)
+        assertFalse(out.partial)
+    }
+
+    @Test
     fun `reports partial and empty when even the cheap names listing fails`() {
         val out = resilientPackageFetch<String>(
             names = { throw RuntimeException("cannot list packages") },

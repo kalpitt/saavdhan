@@ -33,6 +33,13 @@ enum class RiskSignal {
     /** Can read/receive SMS — where bank OTPs arrive. */
     SMS_ACCESS,
 
+    /**
+     * A SIDELOADED app that can read SMS. The plainest scam app of all needs nothing else: it
+     * quietly forwards bank OTPs. Replaces [SMS_ACCESS] (never both), which stays mild because
+     * plenty of store apps read SMS for good reasons.
+     */
+    SMS_ACCESS_SIDELOADED,
+
     /** Sideloaded app that requests SMS (but not yet granted). Often paired with other red flags. */
     SMS_REQUESTED,
 
@@ -74,6 +81,15 @@ enum class RiskSignal {
     ACCESSIBILITY_DECLARED
 }
 
+/** Signals that mean the app can ALREADY do harm, as opposed to merely looking like a scam. */
+private val ACTIVE_POWERS = setOf(
+    RiskSignal.ACCESSIBILITY,
+    RiskSignal.DEVICE_ADMIN,
+    RiskSignal.SMS_ACCESS,
+    RiskSignal.SMS_ACCESS_SIDELOADED,
+    RiskSignal.NOTIFICATION_LISTENER
+)
+
 /**
  * The verdict for one app: its [level], its risk [score], the [signals] that explain why, and whether we chose to
  * trust it via the allowlist (so the UI can say "we recognise this app").
@@ -83,4 +99,7 @@ data class RiskAssessment(
     val score: Int,
     val signals: List<RiskSignal>,
     val allowlisted: Boolean
-)
+) {
+    /** False for a scam app caught before the user granted it anything: still time to stop it. */
+    val hasActivePowers: Boolean get() = signals.any { it in ACTIVE_POWERS }
+}

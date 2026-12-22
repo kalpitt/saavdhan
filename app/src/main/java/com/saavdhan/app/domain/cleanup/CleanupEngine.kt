@@ -6,14 +6,16 @@ package com.saavdhan.app.domain.cleanup
  *
  * The order is deliberate: **isolate** the phone first (stop data theft), then strip the powers
  * that block removal (**accessibility**, then **device admin**), then **uninstall**, then once the
- * app is gone, **secure accounts**. Steps that don't apply to a given app are simply omitted.
+ * app is gone, **reconnect** (airplane mode off) and **secure accounts**. Steps that don't apply to a given app are simply omitted.
  */
 object CleanupEngine {
 
     fun plan(state: CleanupState): CleanupPlan {
         // (stepId -> isDone) in canonical order; only the steps that apply to this app.
         val ordered = buildList {
-            add(CleanupStepId.ISOLATE to state.isIsolated)
+            // Optional (can be skipped), and finished business once the app is gone: turning
+            // airplane mode back off afterwards must not send the user back to step 1.
+            add(CleanupStepId.ISOLATE to (state.isIsolated || state.isolationSkipped || !state.isInstalled))
             if (state.hadAccessibility) {
                 add(CleanupStepId.DISABLE_ACCESSIBILITY to !state.hasAccessibility)
             }
@@ -23,7 +25,10 @@ object CleanupEngine {
             add(CleanupStepId.UNINSTALL to !state.isInstalled)
             // Account-security advice only appears once the threat is actually gone, and is never
             // auto-marked "done" — it's the user's final action.
-            if (!state.isInstalled) add(CleanupStepId.SECURE_ACCOUNTS to false)
+            if (!state.isInstalled) {
+                if (state.isIsolated && !state.otherThreatsRemain) add(CleanupStepId.RECONNECT to false)
+                add(CleanupStepId.SECURE_ACCOUNTS to false)
+            }
         }
 
         // The first not-yet-done step is CURRENT; everything after it is PENDING.

@@ -49,12 +49,36 @@ object WatchdogPolicy {
         }
     }
 
+    /**
+     * What to remember for next time. Two cases must NOT simply store [current]:
+     *
+     *  - [undelivered]: we wanted to warn about these but the warning could not be shown (alerts
+     *    are off). They keep their old entry, so the warning is tried again and never lost.
+     *  - [partial]: the phone hid some apps from this scan. Those keep their old entry too, or they
+     *    would look "newly installed" next time and cause a false alarm.
+     */
+    fun nextSnapshot(
+        known: Map<String, RiskLevel?>?,
+        current: Map<String, RiskLevel>,
+        undelivered: Set<String> = emptySet(),
+        partial: Boolean = false
+    ): Map<String, RiskLevel?> {
+        val next: MutableMap<String, RiskLevel?> = current.toMutableMap()
+        if (partial && known != null) {
+            known.forEach { (pkg, level) -> if (pkg !in current) next[pkg] = level }
+        }
+        for (pkg in undelivered) {
+            if (known != null && pkg in known) next[pkg] = known[pkg] else next.remove(pkg)
+        }
+        return next
+    }
+
     // --- Snapshot (de)serialization — pure so it's testable -----------------------------------
     // v2 entries are "package:LEVEL"; v1 entries were bare package names (level unknown → null).
     // Package names never contain ':' so lastIndexOf is unambiguous.
 
-    fun encode(levels: Map<String, RiskLevel>): Set<String> =
-        levels.mapTo(mutableSetOf()) { "${it.key}:${it.value.name}" }
+    fun encode(levels: Map<String, RiskLevel?>): Set<String> =
+        levels.mapTo(mutableSetOf()) { (pkg, level) -> if (level == null) pkg else "$pkg:${level.name}" }
 
     fun decode(entries: Set<String>?): Map<String, RiskLevel?>? =
         entries?.associate { entry ->

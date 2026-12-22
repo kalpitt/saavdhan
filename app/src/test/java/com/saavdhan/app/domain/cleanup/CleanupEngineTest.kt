@@ -18,14 +18,18 @@ class CleanupEngineTest {
         hasAccessibility: Boolean = true,
         wasDeviceAdmin: Boolean = true,
         isDeviceAdmin: Boolean = true,
-        isIsolated: Boolean = false
+        isIsolated: Boolean = false,
+        isolationSkipped: Boolean = false,
+        otherThreatsRemain: Boolean = false
     ) = CleanupState(
         isInstalled = isInstalled,
         hadAccessibility = hadAccessibility,
         hasAccessibility = hasAccessibility,
         wasDeviceAdmin = wasDeviceAdmin,
         isDeviceAdmin = isDeviceAdmin,
-        isIsolated = isIsolated
+        isIsolated = isIsolated,
+        isolationSkipped = isolationSkipped,
+        otherThreatsRemain = otherThreatsRemain
     )
 
     private fun CleanupPlan.statusOf(id: CleanupStepId) = steps.firstOrNull { it.id == id }?.status
@@ -69,10 +73,37 @@ class CleanupEngineTest {
     }
 
     @Test
+    fun `skipping airplane mode moves on instead of blocking the cleanup`() {
+        val plan = CleanupEngine.plan(state(isolationSkipped = true))
+        assertEquals(StepStatus.DONE, plan.statusOf(CleanupStepId.ISOLATE))
+        assertEquals(CleanupStepId.DISABLE_ACCESSIBILITY, plan.current())
+    }
+
+    private val removed = state(isInstalled = false, hasAccessibility = false, isDeviceAdmin = false)
+
+    @Test
+    fun `once uninstalled in airplane mode, reconnecting comes before securing accounts`() {
+        val plan = CleanupEngine.plan(removed.copy(isIsolated = true))
+        assertEquals(CleanupStepId.RECONNECT, plan.current())
+        assertEquals(StepStatus.PENDING, plan.statusOf(CleanupStepId.SECURE_ACCOUNTS))
+    }
+
+    @Test
+    fun `with another dangerous app still installed we do not suggest going back online`() {
+        val plan = CleanupEngine.plan(removed.copy(isIsolated = true, otherThreatsRemain = true))
+        assertFalse(plan.steps.map { it.id }.contains(CleanupStepId.RECONNECT))
+    }
+
+    @Test
+    fun `turning airplane mode off after removal does not send the user back to step one`() {
+        val plan = CleanupEngine.plan(removed.copy(isIsolated = false))
+        assertEquals(StepStatus.DONE, plan.statusOf(CleanupStepId.ISOLATE))
+        assertEquals(CleanupStepId.SECURE_ACCOUNTS, plan.current())
+    }
+
+    @Test
     fun `once uninstalled, secure-accounts is current and the threat is removed`() {
-        val plan = CleanupEngine.plan(
-            state(isInstalled = false, hasAccessibility = false, isDeviceAdmin = false, isIsolated = true)
-        )
+        val plan = CleanupEngine.plan(removed)
         assertEquals(StepStatus.DONE, plan.statusOf(CleanupStepId.UNINSTALL))
         assertEquals(CleanupStepId.SECURE_ACCOUNTS, plan.current())
         assertTrue(plan.threatRemoved)

@@ -45,9 +45,28 @@ class KnownAppsTest {
     }
 
     @Test
-    fun `a Hindi-script label does not match the English lure keys`() {
-        // normalize() reduces non-Latin text to ""; documented existing behaviour.
-        assertFalse(KnownApps.isLureLabel("शादी का निमंत्रण"))
+    fun `Hindi-script lures match, with or without the nukta dot`() {
+        assertTrue(KnownApps.isLureLabel("शादी का निमंत्रण"))
+        assertTrue(KnownApps.isLureLabel("RTO ई-चालान 2026"))
+        assertTrue(KnownApps.isLureLabel("बिजली बिल अपडेट"))
+        assertFalse(KnownApps.isLureLabel("मेरी रसोई"))
+        assertFalse(KnownApps.isLureLabel("शादी के गाने"))
+    }
+
+    @Test
+    fun `other scripts still do not match`() {
+        assertFalse(KnownApps.isLureLabel("திருமண அழைப்பிதழ்"))
+        assertFalse(KnownApps.isLureLabel(""))
+    }
+
+    @Test
+    fun `invisible and lookalike letters do not dodge the match`() {
+        assertTrue(KnownApps.isLureLabel("Wed\u200Bding Invi\u200Dtation"))
+        assertTrue(KnownApps.isLureLabel("W\u0435dding Invit\u0430tion")) // Cyrillic e and a
+        assertTrue(KnownApps.isImpersonating("\u0405y\u0455tem Upd\u0430te", "com.x", false, InstallSource.SIDELOADED))
+        assertTrue(KnownApps.isImpersonating("Ｓｙｓｔｅｍ Update", "com.x", false, InstallSource.SIDELOADED)) // full-width
+        assertTrue(KnownApps.isImpersonating("फ़ोन अपडेट", "com.x", false, InstallSource.SIDELOADED))
+        assertTrue(KnownApps.isImpersonating("सिस्टम अपडेट", "com.x", false, InstallSource.SIDELOADED))
     }
 
     // --- Impersonation ------------------------------------------------------------------------

@@ -33,6 +33,7 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
     <application
+        android:name=".SaavdhanApplication"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
@@ -42,6 +43,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Saavdhan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -49,8 +51,9 @@
             </intent-filter>
         </activity>
 
-        <!-- The new-app watchdog runs via WorkManager (see system/watchdog/), not a manifest
-             receiver: Android 8+ blocks background manifest receivers from getting PACKAGE_ADDED. -->
+        <!-- The watchdog runs via WorkManager (see system/watchdog/), not a manifest receiver:
+             Android 8+ blocks background manifest receivers from getting PACKAGE_ADDED. While our
+             process is alive, SaavdhanApplication listens for new installs as well. -->
 
         <!-- The floating "overlay coach" that guides the user on the Settings screen. -->
         <service
