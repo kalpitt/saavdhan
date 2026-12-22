@@ -171,6 +171,7 @@ sideload lures) — see [`03-detection-rules.md`](03-detection-rules.md) for the
 - [x] "I lost money" page: call 1930, call the bank, what not to do
 - [x] "I know this app" for mild findings ([ADR-0015](decisions/0015-user-trust-for-mild-apps.md))
 - [x] Detection gaps: unknown installers, sideloaded SMS readers, disguised letters, Hindi names
+- [x] Always-on protection: new apps checked at install ([ADR-0016](decisions/0016-always-on-protection.md))
 - [x] Play Store icon and feature graphic
 - [ ] Try the new screens and faster alerts on real phones (human)
 

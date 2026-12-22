@@ -94,6 +94,10 @@ object ThreatNotifier {
         )
     }
 
+    /** Take down the warning about one app that has just been removed. */
+    fun clear(context: Context, packageName: String) =
+        NotificationManagerCompat.from(context).cancel(packageName, THREAT_ID)
+
     /** Take down warnings about apps that are gone or no longer dangerous. */
     fun clearResolved(context: Context, stillDangerous: Set<String>) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

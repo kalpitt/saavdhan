@@ -30,6 +30,7 @@ import androidx.navigation.navArgument
 import com.saavdhan.app.i18n.LocaleManager
 import com.saavdhan.app.system.deeplink.SettingsDeepLinks
 import com.saavdhan.app.system.overlay.OverlayCoach
+import com.saavdhan.app.system.watchdog.GuardService
 import com.saavdhan.app.system.watchdog.ThreatNotifier
 import com.saavdhan.app.system.watchdog.Watchdog
 import com.saavdhan.app.ui.cleanup.CleanupScreen
@@ -200,6 +201,7 @@ fun SaavdhanApp(
                 onTurnOnAlerts = onTurnOnAlerts,
                 onContinue = {
                     LocaleManager.setWelcomed(context)
+                    GuardService.ensureRunning(context)
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.WELCOME) { inclusive = true }
                     }

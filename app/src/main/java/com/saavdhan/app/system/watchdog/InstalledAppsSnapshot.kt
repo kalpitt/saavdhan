@@ -48,6 +48,12 @@ object InstalledAppsSnapshot {
             .apply()
     }
 
+    /** An app was removed. If it ever comes back, it counts as newly installed. */
+    fun forget(context: Context, packageName: String) {
+        val levels = getLevels(context) ?: return
+        if (packageName in levels) saveLevels(context, levels - packageName)
+    }
+
     /** When the watchdog last completed a scan, in epoch milliseconds. Returns 0 if never run. */
     fun getLastRunMillis(context: Context): Long =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

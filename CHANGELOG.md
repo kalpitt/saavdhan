@@ -16,6 +16,9 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
 - **Test alert** button in Settings, plus the app version for support calls.
 - Cleanup: skip the airplane-mode step, a reminder to turn it off again, and a note if another
   dangerous app is still there.
+- **Always-on protection.** A new app is checked the moment it is installed. Android requires a
+  permanent notification for this. It is silent, and hiding it does not hide threat alerts
+  ([ADR-0016](docs/decisions/0016-always-on-protection.md)).
 - Faster warnings: a check starts when an app gets Accessibility or notification access.
 - Icon that fits every launcher shape and follows the themed-icon colours on Android 13+.
 
@@ -31,6 +34,7 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
   signal `SMS_ACCESS_SIDELOADED`).
 - Disguised names (look-alike letters, invisible characters) and Hindi names are now recognised.
 - A partial check could show a green "all clear".
+- A scam app removed and quickly installed again got no second warning.
 - A warning that couldn't be shown was lost. It is now tried again.
 - Notifications and the on-screen helper ignored the chosen language.
 - Buttons could cut off long text at the largest font size; Settings didn't scroll.

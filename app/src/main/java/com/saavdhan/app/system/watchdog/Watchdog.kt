@@ -10,14 +10,15 @@ import com.saavdhan.app.domain.protection.ProtectionHealth
 import java.util.concurrent.TimeUnit
 
 /**
- * Schedules the background [NewAppScanWorker]. Call [onAppOpen] when the app starts. Three layers:
+ * Schedules the background [NewAppScanWorker]. Call [onAppOpen] when the app starts. Layers:
  *
  *  1. every ~15 minutes (the shortest interval Android allows);
  *  2. within seconds of any app being given Accessibility or notification access, which is the
  *     moment a scam app becomes able to steal ([SettingsTriggerJob]);
- *  3. right away for a new install while our process is alive ([com.saavdhan.app.SaavdhanApplication]).
+ *  3. right away for a new install, heard by [com.saavdhan.app.SaavdhanApplication] for as long as
+ *     [GuardService] keeps our process alive.
  *
- * Layers 2 and 3 are best effort. Layer 1 catches whatever they miss.
+ * A phone's battery saver can still end 2 and 3. Layer 1 catches whatever they miss.
  */
 object Watchdog {
     private const val PERIODIC_WORK = "saavdhan_periodic_new_app_scan"
@@ -45,6 +46,7 @@ object Watchdog {
             periodic
         )
         SettingsTriggerJob.ensureScheduled(context)
+        GuardService.ensureRunning(context)
         checkNow(context)
     }
 

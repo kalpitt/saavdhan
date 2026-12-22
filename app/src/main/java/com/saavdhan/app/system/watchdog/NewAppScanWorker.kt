@@ -26,6 +26,7 @@ class NewAppScanWorker(
 
     override suspend fun doWork(): Result {
         SettingsTriggerJob.ensureScheduled(applicationContext) // e.g. forgotten at a reboot
+        GuardService.ensureRunning(applicationContext) // if the phone ended it and allows a restart
 
         // Full assessment (same brain as the on-demand scan). Needed because an escalation —
         // an existing app gaining Accessibility/Device-Admin — is invisible to a name-only diff.

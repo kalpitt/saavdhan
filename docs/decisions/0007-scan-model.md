@@ -34,7 +34,8 @@ assumed.)*
 - The trigger uses Android's `JobScheduler` directly. WorkManager cancelled its own triggered job
   whenever our process had to be started first (seen on an API 26 emulator).
 - If the background check hasn't run for a long time, Home says so and offers the fix.
-- Still no foreground service and no Accessibility service of our own.
+- Still no Accessibility service of our own. The foreground service this ADR avoided was added the
+  same day: see [ADR-0016](0016-always-on-protection.md).
 
 ## Consequences
 - ✅ Reliably catches newly-installed dangerous apps in the background (within the ~15-min periodic

@@ -173,6 +173,11 @@
     <string name="welcome_point_fix">Helps you remove them, one step at a time</string>
     <string name="welcome_point_offline">Works without internet. Nothing leaves your phone.</string>
     <string name="welcome_alerts_body">Turn on alerts, so Saavdhan can warn you about a dangerous app even when it is closed.</string>
+    <string name="guard_channel_name">Always-on protection</string>
+    <string name="guard_channel_desc">The quiet notice that Saavdhan is watching. You can hide it. Threat alerts still come.</string>
+    <string name="guard_title">Saavdhan is on guard</string>
+    <string name="guard_text">New apps are checked as soon as they are installed.</string>
+    <string name="welcome_guard_note">A small, silent Saavdhan notice will stay in your notifications. It means we are on guard.</string>
     <string name="welcome_start">Check my phone</string>
     <string name="alerts_turn_on">Turn on alerts</string>
     <string name="not_now">Not now</string>

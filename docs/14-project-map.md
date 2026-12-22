@@ -16,7 +16,7 @@ app/src/main/java/com/saavdhan/app/
 ├─ system/          Android-facing services
 │  ├─ deeplink/     SettingsDeepLinks — intent builders for every fix screen
 │  ├─ overlay/      OverlayCoachService — floating step-by-step coach
-│  └─ watchdog/     WorkManager jobs that alert on new or changed dangerous apps
+│  └─ watchdog/     GuardService (always on) + jobs that alert on new or changed dangerous apps
 ├─ i18n/            LocaleManager — per-app Hindi/English
 ├─ ui/              Jetpack Compose screens (onboarding, scan, detail, cleanup, help, settings)
 ├─ SaavdhanApplication.kt  checks a new install at once while the app is alive

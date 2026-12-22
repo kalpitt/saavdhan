@@ -32,6 +32,14 @@ updates, which matters because detection rules only ship via app updates.
   Device-security apps are an explicitly permitted use case for this permission.
 - **SYSTEM_ALERT_WINDOW** (overlay coach) — no declaration form, but reviewers may ask; the
   in-app flow only requests it optionally, with a plain-language explanation. Fine as is.
+- **Foreground service, type `specialUse`** (always-on protection). Play Console → App content asks
+  for a description, the effect if it is interrupted, and a short video. Re-check the policy first.
+  > Saavdhan warns the user the moment a newly installed app shows the signs of banking-scam
+  > spyware. Android delivers app-install events only to a running app, so a periodic job would
+  > leave a gap of 15 minutes or more, while the scammer is still on the phone with the victim.
+  > The user is told on the welcome screen, and the notification is always visible.
+
+  Video to record: finish the welcome screen, show the notification, install a test app, show the warning.
 - **REQUEST_DELETE_PACKAGES** (Uninstall button) — normal install-time permission; it only lets
   us open the system "Uninstall this app?" dialog, which the user confirms. Not on Play's
   declaration-form list as far as we know — re-check the current Play policy before submitting.

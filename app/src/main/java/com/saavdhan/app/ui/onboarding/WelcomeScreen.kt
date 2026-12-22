@@ -53,7 +53,15 @@ fun WelcomeScreen(alertsAllowed: Boolean, onTurnOnAlerts: () -> Unit, onContinue
             Point(Icons.Filled.Build, stringResource(R.string.welcome_point_fix))
             Point(Icons.Filled.Lock, stringResource(R.string.welcome_point_offline))
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(20.dp))
+        // Said up front, so the permanent notification is not mistaken for something suspicious.
+        Text(
+            stringResource(R.string.welcome_guard_note),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(20.dp))
         if (alertsAllowed) {
             PrimaryButton(text = stringResource(R.string.welcome_start), onClick = onContinue)
         } else {

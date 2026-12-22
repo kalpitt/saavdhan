@@ -172,6 +172,11 @@
     <string name="welcome_point_fix">उन्हें हटाने में मदद करता है, एक-एक कदम करके</string>
     <string name="welcome_point_offline">बिना इंटरनेट काम करता है। आपके फ़ोन से कुछ भी बाहर नहीं जाता।</string>
     <string name="welcome_alerts_body">अलर्ट चालू करें, ताकि सावधान बंद होने पर भी आपको खतरनाक ऐप की चेतावनी दे सके।</string>
+    <string name="guard_channel_name">हमेशा चालू सुरक्षा</string>
+    <string name="guard_channel_desc">यह शांत सूचना बताती है कि सावधान नज़र रख रहा है। आप इसे छिपा सकते हैं। खतरे की चेतावनी फिर भी आएगी।</string>
+    <string name="guard_title">सावधान पहरे पर है</string>
+    <string name="guard_text">नया ऐप इंस्टॉल होते ही उसकी जाँच होती है।</string>
+    <string name="welcome_guard_note">सावधान की एक छोटी, शांत सूचना हमेशा दिखेगी। इसका मतलब है कि हम पहरे पर हैं।</string>
     <string name="welcome_start">मेरा फ़ोन जाँचें</string>
     <string name="alerts_turn_on">अलर्ट चालू करें</string>
     <string name="not_now">अभी नहीं</string>
