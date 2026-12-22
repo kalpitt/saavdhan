@@ -89,7 +89,8 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
                 val nowTrusted = trustStore.trusted(result.apps)
                 // A scan that ends in a blink looks like a button that did nothing.
                 delay(minVisibleMs - (SystemClock.elapsedRealtime() - startedAt))
-                details.clear()
+                // The scan is newer, except about apps it didn't list: keep "it's gone" for those.
+                result.apps.forEach { details.remove(it.app.packageName) }
                 trusted = nowTrusted
                 state = ScanState.Done(result)
             } catch (e: CancellationException) {
@@ -116,6 +117,8 @@ class ScanViewModel(application: Application) : AndroidViewModel(application) {
      * an uninstall after our screen is back, so look more than once.
      */
     fun refreshDetail(packageName: String) {
+        // Opened from a warning: also check everything else, so cleanup knows about other threats.
+        if (state == ScanState.Idle) scan()
         detailJob?.cancel()
         detailJob = viewModelScope.launch {
             repeat(DETAIL_LOOKS) { look ->

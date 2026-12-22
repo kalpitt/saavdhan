@@ -36,11 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.saavdhan.app.R
 import com.saavdhan.app.domain.model.RiskLevel
 import com.saavdhan.app.ui.color
@@ -161,7 +163,7 @@ fun NumberBadge(
 ) {
     Box(
         modifier = modifier
-            .size(28.dp)
+            .size(with(LocalDensity.current) { 28.sp.toDp() }) // grows with the text inside it
             .clip(CircleShape)
             .background(container),
         contentAlignment = Alignment.Center

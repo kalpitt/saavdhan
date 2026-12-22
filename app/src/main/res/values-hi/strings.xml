@@ -120,6 +120,7 @@
     <string name="cleanup_title">निर्देशित सफ़ाई</string>
     <string name="cleanup_recheck">फिर से जाँचें</string>
     <string name="status_done">हो गया</string>
+    <string name="status_skipped">छोड़ा गया</string>
     <string name="status_current">अभी यह करें</string>
     <string name="cleanup_step_counter">कदम %1$d / %2$d</string>
 

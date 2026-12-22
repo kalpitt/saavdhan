@@ -62,9 +62,9 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
         get() = savedState.get("uninstallAttemptAt")
         set(value) = savedState.set("uninstallAttemptAt", value)
 
-    private var isolationSkipped: Boolean
-        get() = savedState.get("isolationSkipped") ?: false
-        set(value) = savedState.set("isolationSkipped", value)
+    /** The user passed over the airplane-mode step (survives process death). */
+    var isolationSkipped by mutableStateOf(savedState.get<Boolean>("isolationSkipped") ?: false)
+        private set
 
     /** True if another dangerous app is on the phone too: then staying offline is still right. */
     var otherThreatsRemain by mutableStateOf(false)
@@ -73,6 +73,7 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
     /** Airplane mode isn't possible for everyone. Move on; the steps that matter most come next. */
     fun skipIsolation() {
         isolationSkipped = true
+        savedState.set("isolationSkipped", true)
         refresh()
     }
 

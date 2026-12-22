@@ -121,6 +121,7 @@
     <string name="cleanup_title">Guided cleanup</string>
     <string name="cleanup_recheck">Re-check</string>
     <string name="status_done">Done</string>
+    <string name="status_skipped">Skipped</string>
     <string name="status_current">Do this now</string>
     <string name="cleanup_step_counter">Step %1$d of %2$d</string>
 

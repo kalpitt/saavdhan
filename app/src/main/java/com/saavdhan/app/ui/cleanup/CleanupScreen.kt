@@ -117,6 +117,12 @@ fun CleanupScreen(
 
     val plan = viewModel.plan
     val label = viewModel.appLabel
+    val currentStep = plan?.steps?.firstOrNull { it.status == StepStatus.CURRENT }?.id
+
+    // A finished step moves the next one up the list: bring it into view instead of leaving the
+    // user looking at the bottom of the page.
+    val scrollState = rememberScrollState()
+    LaunchedEffect(currentStep) { scrollState.animateScrollTo(0) }
 
     // Coach messages must be resolved in composable scope, then used inside click lambdas.
     val coachAccessibility = stringResource(R.string.coach_accessibility, label)
@@ -129,7 +135,7 @@ fun CleanupScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
@@ -158,6 +164,7 @@ fun CleanupScreen(
                     total = plan.steps.size,
                     onAction = actionFor(step.id, packageName, context, coachAccessibility, coachDeviceAdmin, viewModel::onUninstallRequested),
                     onSkip = if (step.id == CleanupStepId.ISOLATE) viewModel::skipIsolation else null,
+                    skipped = step.id == CleanupStepId.ISOLATE && viewModel.isolationSkipped,
                     // Offered only on the steps the helper can float over, and never pushed.
                     onEnableHelper = if (coachesStep(step.id) && !OverlayCoach.isAvailable(context)) {
                         { OverlayCoach.requestPermission(context) }
@@ -183,10 +190,11 @@ fun CleanupScreen(
                 EmergencyCard(onClick = onOpenHelp)
             } else {
                 // Safe Mode and factory reset are frightening to read next to step 1, so they stay
-                // behind one row, which opens itself once the app has shown it resists removal.
+                // behind one row, which opens itself only at the point where the app may resist removal.
                 // Spyware that slams Settings shut leaves no trace we can detect, so the row is
                 // always there for the user to open.
-                val resists = plan.showSafeModeEscalation || viewModel.uninstallPhase == UninstallPhase.NOT_REMOVED
+                val resists = (plan.showSafeModeEscalation && currentStep == CleanupStepId.REMOVE_ADMIN) ||
+                    viewModel.uninstallPhase == UninstallPhase.NOT_REMOVED
                 var opened by rememberSaveable { mutableStateOf(false) }
                 val showTrouble = opened || resists
                 Spacer(Modifier.height(4.dp))
@@ -228,6 +236,7 @@ private fun StepCard(
     total: Int,
     onAction: (() -> Unit)?,
     onSkip: (() -> Unit)?,
+    skipped: Boolean,
     onEnableHelper: (() -> Unit)?,
     onFallback: (() -> Unit)?,
     uninstallPhase: UninstallPhase,
@@ -235,11 +244,27 @@ private fun StepCard(
 ) {
     val title = stringResource(step.id.titleRes())
     when (step.status) {
-        StepStatus.DONE -> StepHeader(
-            icon = { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = RiskLevel.LOW.color()) },
-            title = title,
-            trailing = stringResource(R.string.status_done)
-        )
+        // Never claim something was done when the user passed over it.
+        StepStatus.DONE -> if (skipped) {
+            StepHeader(
+                icon = {
+                    NumberBadge(
+                        number,
+                        container = MaterialTheme.colorScheme.surfaceVariant,
+                        content = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                title = title,
+                trailing = stringResource(R.string.status_skipped),
+                dimmed = true
+            )
+        } else {
+            StepHeader(
+                icon = { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = RiskLevel.LOW.color()) },
+                title = title,
+                trailing = stringResource(R.string.status_done)
+            )
+        }
 
         StepStatus.PENDING -> StepHeader(
             icon = {
@@ -428,7 +453,7 @@ private fun StepHeader(
             Text(
                 trailing,
                 style = MaterialTheme.typography.labelLarge,
-                color = RiskLevel.LOW.color(),
+                color = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else RiskLevel.LOW.color(),
                 fontWeight = FontWeight.SemiBold
             )
         }
