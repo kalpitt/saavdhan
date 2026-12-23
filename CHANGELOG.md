@@ -30,6 +30,8 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
 
 - After an independent UX review: each Settings step says what to tap on the next screen, emergency
   help is on the app page and in cleanup too, and orange warnings are easier to read.
+- Plainer names in English and Hindi: "Start removing this app" and "Cut off the internet" replace
+  "Start guided cleanup" and "Isolate the phone".
 
 ### Fixed
 - Cleanup said "one last thing" while another dangerous app was still on the phone.

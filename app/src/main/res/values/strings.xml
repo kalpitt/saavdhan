@@ -119,15 +119,15 @@
     <string name="enable_helper_hint">Shows step-by-step help on top of the Settings screen. Asks for the \"draw over other apps\" permission once.</string>
 
     <!-- Guided cleanup (Phase 2) -->
-    <string name="start_cleanup">Start guided cleanup</string>
-    <string name="cleanup_title">Guided cleanup</string>
+    <string name="start_cleanup">Start removing this app</string>
+    <string name="cleanup_title">Remove the app</string>
     <string name="cleanup_recheck">Re-check</string>
     <string name="status_done">Done</string>
     <string name="status_skipped">Skipped</string>
     <string name="status_current">Do this now</string>
     <string name="cleanup_step_counter">Step %1$d of %2$d</string>
 
-    <string name="step_isolate_title">Isolate the phone</string>
+    <string name="step_isolate_title">Cut off the internet</string>
     <string name="step_isolate_desc">Turn on Airplane mode, and check that Wi-Fi is off too. Then the app can\'t send your information while you clean up.</string>
     <string name="step_isolate_action">Open Airplane settings</string>
     <string name="step_isolate_hint">Or swipe down from the top and tap the Airplane mode button.</string>

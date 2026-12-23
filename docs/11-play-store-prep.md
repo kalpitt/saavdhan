@@ -95,7 +95,7 @@ HOW IT WORKS
 • Scan — checks every installed app for the warning signs of scam spyware: Accessibility abuse,
   Device-Admin abuse, SMS access, sideloading, hidden icons, fake system names.
 • Explain — every verdict lists its reasons in plain words. No black-box AI.
-• Guide — a step-by-step cleanup checklist (isolate the phone → strip the app's powers →
+• Guide — a step-by-step cleanup checklist (cut off the internet → strip the app's powers →
   uninstall → secure your accounts) that ticks itself off as you complete each step.
 • Watch — a background watchdog warns you when a new or changed app looks dangerous.
 
@@ -130,7 +130,7 @@ WhatsApp पर शादी के कार्ड, कूरियर अप�
 • स्कैन — हर installed ऐप में स्कैम स्पाईवेयर के चेतावनी संकेत जाँचता है: Accessibility का
   दुरुपयोग, Device-Admin का दुरुपयोग, SMS access, बाहर से इंस्टॉल, छुपे आइकॉन, नकली सिस्टम नाम।
 • समझाना — हर फ़ैसले के कारण आसान भाषा में बताए जाते हैं। कोई छुपा हुआ AI नहीं।
-• गाइड — कदम-दर-कदम सफ़ाई चेकलिस्ट (फ़ोन को अलग करें → ऐप की शक्तियाँ हटाएँ → uninstall करें →
+• गाइड — कदम-दर-कदम सफ़ाई चेकलिस्ट (फ़ोन का इंटरनेट बंद करें → ऐप की शक्तियाँ हटाएँ → uninstall करें →
   खाते सुरक्षित करें) जो हर कदम पूरा होने पर खुद टिक हो जाती है।
 • निगरानी — बैकग्राउंड वॉचडॉग नए या बदले हुए खतरनाक ऐप पर तुरंत आगाह करता है।
 
