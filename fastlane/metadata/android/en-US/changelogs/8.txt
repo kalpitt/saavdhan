@@ -1,0 +1,7 @@
+v0.8.0
+* Open Saavdhan and see at once if your phone is okay, and the one thing to do next.
+* New apps are checked the moment they are installed. A small, silent notification stays on for this.
+* New "Did you lose money?" page: call 1930, call your bank, and what not to do.
+* Clearer steps for removing a dangerous app, in simpler Hindi and English.
+* Catches more scam apps, including ones installed by another scam app.
+* Still fully offline: no internet permission.

@@ -5,6 +5,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the pro
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.8.0] — 2026-12-23
 Opening Saavdhan now answers one question, "is my phone okay?", and shows the one next step.
 
 ### Added
@@ -27,7 +29,6 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
 - App page: one main action. The do-it-yourself steps are closed until asked for.
 - Cleanup: Safe Mode and factory reset stay out of sight until they are needed.
 - Tapping a warning opens the dangerous app's page.
-
 - After an independent UX review: each Settings step says what to tap on the next screen, emergency
   help is on the app page and in cleanup too, and orange warnings are easier to read.
 - Plainer names in English and Hindi: "Start removing this app" and "Cut off the internet" replace
@@ -42,6 +43,7 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
 - Disguised names (look-alike letters, invisible characters) and Hindi names are now recognised.
 - A partial check could show a green "all clear".
 - A scam app removed and quickly installed again got no second warning.
+- Saavdhan could crash while opening on a slow, busy phone (new in the test builds, never released).
 - A warning that couldn't be shown was lost. It is now tried again.
 - Notifications and the on-screen helper ignored the chosen language.
 - Buttons could cut off long text at the largest font size; Settings didn't scroll.
@@ -250,7 +252,8 @@ engine.
 - Detection is heuristic (behavioural signals, not a malware database): it can raise false alarms and
   can miss brand-new threats. It guides — it never silently changes or removes anything.
 
-[Unreleased]: https://github.com/kalpitt/saavdhan/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/kalpitt/saavdhan/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/kalpitt/saavdhan/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/kalpitt/saavdhan/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/kalpitt/saavdhan/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/kalpitt/saavdhan/compare/v0.4.0...v0.5.0

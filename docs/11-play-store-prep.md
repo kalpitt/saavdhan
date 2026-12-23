@@ -155,9 +155,7 @@ WhatsApp पर शादी के कार्ड, कूरियर अप�
 
 - [x] App icon 512×512 PNG: [`store-assets/icon-512.png`](store-assets/icon-512.png)
 - [x] Feature graphic 1024×500: [`store-assets/feature-graphic-1024x500.png`](store-assets/feature-graphic-1024x500.png)
-- [ ] At least 2 phone screenshots per language (take from the emulator: home, results,
-      detail with hero card, cleanup checklist — `docs/screenshots/` has some, but
-      they show v0.7.0 or older; retake them before submitting a newer version).
+- [x] Phone screenshots, v0.8.0: `fastlane/metadata/android/*/images/phoneScreenshots/` (4 English, 2 Hindi)
 
 ## 7. Release artifact
 

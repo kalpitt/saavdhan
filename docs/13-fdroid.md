@@ -61,17 +61,17 @@ RepoType: git
 Repo: https://github.com/kalpitt/saavdhan.git
 
 Builds:
-  - versionName: 0.7.0
-    versionCode: 7
-    commit: v0.7.0
+  - versionName: 0.8.0
+    versionCode: 8
+    commit: v0.8.0
     subdir: app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.7.0
-CurrentVersionCode: 7
+CurrentVersion: 0.8.0
+CurrentVersionCode: 8
 ```
 
 `UpdateCheckMode: Tags` + `AutoUpdateMode: Version` means F-Droid automatically picks up each new
@@ -80,10 +80,10 @@ CurrentVersionCode: 7
 ### Steps
 1. Fork **gitlab.com/fdroid/fdroiddata**.
 2. Add `metadata/com.saavdhan.app.yml` (above).
-3. *(Optional, needs `fdroidserver` + Docker)* dry-run locally: `fdroid build com.saavdhan.app:7`.
+3. *(Optional, needs `fdroidserver` + Docker)* dry-run locally: `fdroid build com.saavdhan.app:8`.
 4. Open a **merge request**. (Alternatively, open a *Request For Packaging* (RFP) issue and let an
    F-Droid maintainer write the recipe — slower, but zero local tooling.)
-5. F-Droid builds from the `v0.7.0` tag on the public mirror, signs it, and publishes to the catalogue.
+5. F-Droid builds from the `v0.8.0` tag on the public mirror, signs it, and publishes to the catalogue.
 
 ## 4. The one caveat to know
 

@@ -36,13 +36,13 @@ the final change, so Saavdhan never pretends to silently fix or delete another a
 
 ## See It In Action
 
-| Scan | Explain | Guide |
+| Check | Explain | Emergency help |
 |---|---|---|
-| ![Saavdhan scan results showing risky apps ranked by severity](docs/screenshots/03-results.png) | ![Saavdhan critical risk screen explaining dangerous signals](docs/screenshots/04-detail-critical.png) | ![Saavdhan action screen with settings shortcuts](docs/screenshots/05-detail-actions.png) |
+| ![Saavdhan scan results showing risky apps ranked by severity](docs/screenshots/03-results.png) | ![Saavdhan critical risk screen explaining dangerous signals](docs/screenshots/04-detail-critical.png) | ![Saavdhan emergency page: call 1930, call your bank](docs/screenshots/10-emergency-help.png) |
 
-| Hindi results | Guided cleanup | Watchdog warning |
+| Hindi | Step-by-step removal | Instant warning |
 |---|---|---|
-| ![Saavdhan Hindi scan results](docs/screenshots/08-hindi-results.png) | ![Saavdhan guided cleanup checklist](docs/screenshots/06-guided-cleanup.png) | ![Saavdhan watchdog notification for a new threat](docs/screenshots/09-watchdog-notification.png) |
+| ![Saavdhan Hindi scan results](docs/screenshots/08-hindi-results.png) | ![Saavdhan step-by-step removal checklist](docs/screenshots/06-guided-cleanup.png) | ![Saavdhan watchdog notification for a new threat](docs/screenshots/09-watchdog-notification.png) |
 
 More screenshots are in [docs/screenshots](docs/screenshots/README.md).
 
@@ -70,20 +70,21 @@ this repository.
    [github.com/kalpitt/saavdhan/releases/latest/download/saavdhan.apk](https://github.com/kalpitt/saavdhan/releases/latest/download/saavdhan.apk)
 2. Open the downloaded file. Android may ask you to allow installs from your browser because this
    is a direct download outside the Play Store.
-3. Open Saavdhan, choose Hindi or English, and tap **Scan my phone**.
+3. Open Saavdhan, choose Hindi or English, and tap **Check my phone**.
 
 Requirements: Android 7.0 or newer.
 
 ## Current Status
 
-**v0.7.0 is released.** It fixes the Uninstall button on Android 9+ phones and shows live
-progress in guided cleanup until the dangerous app is confirmed gone. The app includes bilingual
-scan results, guided cleanup, a background
-watchdog for newly installed threats, offline family-share receipts, OEM-aware Android Settings
-deep links, trusted-signature checks, and 13 deterministic detection signals covering common
-WhatsApp/Telegram sideload-lure campaigns.
+**v0.8.0 is released.** Opening Saavdhan now answers one question, "is my phone okay?", and shows
+the one next step. New apps are checked the moment they are installed, and there is an emergency page
+for anyone who is being rushed on a call or has lost money. The app also includes step-by-step
+removal, offline family-share messages, OEM-aware Android Settings deep links, trusted-signature
+checks, and 14 deterministic detection signals covering common WhatsApp/Telegram sideload-lure
+campaigns, all in Hindi and English.
 
-The core unit test suite has 136 tests. The debug build has been tested on the Android emulator.
+The unit test suite has 167 tests. The app has been tested on Android emulators, not yet on real
+phones from each maker.
 Real-device testing across phone makers is the highest-value help needed now, especially Samsung,
 Xiaomi, Oppo, Vivo, Huawei, Motorola, and OnePlus.
 

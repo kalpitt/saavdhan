@@ -1,24 +1,20 @@
-# Screenshots — captured on the emulator
+# Screenshots (v0.8.0)
 
-These were captured running the real debug app on an Android 15 (API 35) emulator, end to end.
-They are the visual proof that the [testing checklist](../07-testing-strategy.md) passes, and they
-feed the [landing page](../index.html).
+01 to 08 and 10 are drawn from the app's real screens by an automated test on a computer, with
+made-up apps, so there is no phone status bar. 09 is from an Android 8 emulator. They feed the
+[landing page](../index.html).
 
-| File | Screen | What it proves |
+| File | Screen | What it shows |
 |---|---|---|
-| `01-language-picker.png` | First-launch language picker | Bilingual onboarding; "Saavdhan" branding; English + हिन्दी |
-| `02-home.png` | Home | Clean launch skips onboarding (language persisted); Scan button; "works fully offline" note; Settings gear |
-| `03-results.png` | Scan results (English) | Scan works; risk-tinted cards, scariest first — **System Update → Very dangerous (CRITICAL)**, **Fast Cash Loan → Dangerous (HIGH)** |
-| `04-detail-critical.png` | App detail (top) | Visual hierarchy: severity banner + **"What to do now"** hero card; plain-language "what this app could do"; "why this looks risky" signals |
-| `05-detail-actions.png` | App detail (actions) | Honesty note; **numbered do-it-yourself steps** (Accessibility → Device-Admin → red Uninstall); App Info deep link last |
-| `06-guided-cleanup.png` | Guided cleanup | Reactive checklist with a **"Step 1 of 2"** counter; isolate → uninstall; factory reset as the last resort |
-| `07-settings.png` | Settings | Language radios; background-protection (battery) card; "fully offline" reassurance |
-| `08-hindi-results.png` | Scan results (Hindi) | Full bilingual switch: **सावधान**, **बहुत खतरनाक**, **खतरनाक** in Devanagari |
-| `09-watchdog-notification.png` | Notification shade | **Background watchdog works**: a newly-installed dangerous app raises *"A new app looks dangerous"* |
+| `01-language-picker.png` | First start | Choose English or हिन्दी |
+| `02-home.png` | Home, all clear | The phone is checked by itself; no dangerous apps found |
+| `03-results.png` | Home, danger found | One button for the most dangerous app; emergency help above the list |
+| `04-detail-critical.png` | App page (top) | How dangerous it is and the one thing to do now |
+| `05-detail-actions.png` | App page (bottom) | Why it looks risky, what Android reserves for you, and the do-it-yourself steps |
+| `06-guided-cleanup.png` | Step-by-step removal | The current step says what to tap on the next screen |
+| `07-settings.png` | Settings | Language, alerts and background protection |
+| `08-hindi-results.png` | Home in Hindi | The same screen, fully in Hindi |
+| `09-watchdog-notification.png` | Notifications | The warning for a newly installed dangerous app, and the silent always-on notice |
+| `10-emergency-help.png` | Emergency help | Hang up, call 1930, call your bank |
 
-Also verified (not pictured): the app icon renders on the launcher, and the notification
-permission prompt correctly appears **after** language selection, not before.
-
-> Regenerate with: build the debug APK, boot an API-35 emulator, then
-> `adb install -r`, `adb shell am start`, and `adb exec-out screencap -p > file.png`.
-> See [Build & Run](../08-build-and-run.md).
+> To retake them, see [Build & Run](../08-build-and-run.md).
