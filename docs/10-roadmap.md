@@ -1,7 +1,7 @@
 # 10 — Roadmap
 
 A living plan. Checked = done; unchecked = planned. Order within a phase is rough priority.
-**Last synced:** 2026-12-22, during the unreleased work after v0.7.0. See
+**Last synced:** 2026-12-23, with the v0.8.0 release. See
 [`context/STATE.md`](../context/STATE.md) for "now".
 
 ## Phase 1 — Scanner core ✅ Complete
@@ -173,6 +173,7 @@ sideload lures) — see [`03-detection-rules.md`](03-detection-rules.md) for the
 - [x] Detection gaps: unknown installers, sideloaded SMS readers, disguised letters, Hindi names
 - [x] Always-on protection: new apps checked at install ([ADR-0016](decisions/0016-always-on-protection.md))
 - [x] Play Store icon and feature graphic
+- [x] **v0.8.0 released** (2026-12-23): the items above
 - [ ] Try the new screens and faster alerts on real phones (human)
 
 ## Known limitations to revisit

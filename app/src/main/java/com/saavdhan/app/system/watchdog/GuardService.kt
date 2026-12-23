@@ -36,6 +36,7 @@ class GuardService : Service() {
             }
             // Runs on every app open too, which moves the text to a newly chosen language.
             ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(LocaleManager.wrap(this)), type)
+            running = true
         } catch (e: Exception) {
             // Android can refuse this while we are in the background. The periodic check still runs.
             Log.w("Saavdhan", "Always-on protection could not start", e)
@@ -43,6 +44,11 @@ class GuardService : Service() {
             return START_NOT_STICKY
         }
         return START_STICKY // if the phone runs short of memory, bring us back
+    }
+
+    override fun onDestroy() {
+        running = false
+        super.onDestroy()
     }
 
     private fun notification(context: Context): Notification {
@@ -81,14 +87,30 @@ class GuardService : Service() {
         private const val CHANNEL_ID = "saavdhan_guard"
         private const val NOTIFICATION_ID = 3 // 1 and 2 belong to ThreatNotifier
 
+        /** True while the notification is up. Only touched on the main thread, read from anywhere. */
+        @Volatile private var running = false
+
         /**
          * Safe to call often. Does nothing until the user has finished the welcome page, which is
          * where the permanent notification is explained.
          */
         fun ensureRunning(context: Context) {
             if (!LocaleManager.wasWelcomed(context)) return
+            val intent = Intent(context, GuardService::class.java)
             try {
-                ContextCompat.startForegroundService(context, Intent(context, GuardService::class.java))
+                // While the app is on screen a plain start is allowed. startForegroundService() gives
+                // us only seconds to show the notification, and Android kills the app if a slow phone
+                // is still busy drawing the first screen by then.
+                context.startService(intent)
+            } catch (e: IllegalStateException) {
+                startFromBackground(context, intent)
+            }
+        }
+
+        private fun startFromBackground(context: Context, intent: Intent) {
+            if (running) return
+            try {
+                ContextCompat.startForegroundService(context, intent)
             } catch (e: IllegalStateException) {
                 // Android 12+ blocks most starts from the background; the next app open retries.
                 Log.i("Saavdhan", "Always-on protection must wait for the next app open")
