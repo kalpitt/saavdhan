@@ -11,6 +11,9 @@ import java.util.TimeZone
  * (often a remote adult child) see what a scan found. Pure string assembly, no Android, so the
  * content is unit-tested on the JVM; the caller supplies the already-localised pieces and the
  * per-app lines (formatted "• Name — Very dangerous"). See ADR-0014.
+ *
+ * When the phone hid some apps from the scan, [incompleteNote] must be given: the relative is relying
+ * on this message, so it may never sound more certain than the home screen.
  */
 internal fun buildFamilyReport(
     intro: String,
@@ -19,16 +22,18 @@ internal fun buildFamilyReport(
     foundHeader: String,
     advice: String,
     footer: String,
+    incompleteNote: String? = null,
     timestampMillis: Long = System.currentTimeMillis()
 ): String {
     val sb = StringBuilder()
     sb.append(intro).append("\n\n")
     if (appLines.isEmpty()) {
-        sb.append(safeLine)
+        sb.append(incompleteNote ?: safeLine)
     } else {
         sb.append(foundHeader).append("\n")
         appLines.forEach { sb.append(it).append("\n") }
         sb.append("\n").append(advice)
+        if (incompleteNote != null) sb.append("\n").append(incompleteNote)
     }
 
     val df = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US)

@@ -28,7 +28,12 @@ Opening Saavdhan now answers one question, "is my phone okay?", and shows the on
 - Cleanup: Safe Mode and factory reset stay out of sight until they are needed.
 - Tapping a warning opens the dangerous app's page.
 
+- After an independent UX review: each Settings step says what to tap on the next screen, emergency
+  help is on the app page and in cleanup too, and orange warnings are easier to read.
+
 ### Fixed
+- Cleanup said "one last thing" while another dangerous app was still on the phone.
+- The family message said "no dangerous apps" even when the phone had hidden some apps from the check.
 - **A scam app installed by another scam app looked safe.** Unknown installers now count as sideloaded.
 - **A sideloaded app reading SMS never triggered an alert.** It now counts as "Dangerous" (new
   signal `SMS_ACCESS_SIDELOADED`).

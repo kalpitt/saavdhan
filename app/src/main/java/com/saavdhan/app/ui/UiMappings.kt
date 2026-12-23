@@ -12,6 +12,7 @@ import com.saavdhan.app.ui.theme.RiskCriticalDark
 import com.saavdhan.app.ui.theme.RiskCriticalLight
 import com.saavdhan.app.ui.theme.RiskHighDark
 import com.saavdhan.app.ui.theme.RiskHighLight
+import com.saavdhan.app.ui.theme.RiskHighTextLight
 import com.saavdhan.app.ui.theme.RiskLowDark
 import com.saavdhan.app.ui.theme.RiskLowLight
 import com.saavdhan.app.ui.theme.RiskSuspiciousDark
@@ -40,7 +41,7 @@ fun RiskLevel.onColorForTheme(isDark: Boolean): Color {
         return Color(0xFF212121)
     }
     return when (this) {
-        RiskLevel.SUSPICIOUS -> Color(0xFF212121)
+        RiskLevel.SUSPICIOUS, RiskLevel.HIGH -> Color(0xFF212121)
         else -> Color.White
     }
 }
@@ -48,7 +49,12 @@ fun RiskLevel.onColorForTheme(isDark: Boolean): Color {
 @Composable
 fun RiskLevel.color(): Color = colorForTheme(isSystemInDarkTheme())
 
-/** Text colour that stays readable on top of [color] — amber needs dark text (WCAG contrast). */
+/** The level's colour for words on a pale card. The orange of [color] is too light to read there. */
+@Composable
+fun RiskLevel.textColor(): Color =
+    if (this == RiskLevel.HIGH && !isSystemInDarkTheme()) RiskHighTextLight else color()
+
+/** Text colour that stays readable on top of [color] — amber and orange need dark text (WCAG contrast). */
 @Composable
 fun RiskLevel.onColor(): Color = onColorForTheme(isSystemInDarkTheme())
 

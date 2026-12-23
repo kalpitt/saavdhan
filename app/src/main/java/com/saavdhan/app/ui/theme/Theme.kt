@@ -18,6 +18,7 @@ val TealDark = Color(0xFF4DB6AC)
 // Light Mode Semantics (Deep colors)
 val RiskCriticalLight = Color(0xFFC62828) // deep red
 val RiskHighLight = Color(0xFFEF6C00) // strong orange
+val RiskHighTextLight = Color(0xFFB34700) // the same orange, dark enough to read as text
 val RiskSuspiciousLight = Color(0xFFF9A825) // amber
 val RiskLowLight = Color(0xFF2E7D32) // calm green
 

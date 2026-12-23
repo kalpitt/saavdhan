@@ -51,6 +51,7 @@ import com.saavdhan.app.system.overlay.OverlayCoach
 import com.saavdhan.app.ui.color
 import com.saavdhan.app.ui.components.BackTopBar
 import com.saavdhan.app.ui.components.DangerButton
+import com.saavdhan.app.ui.components.EmergencyCard
 import com.saavdhan.app.ui.components.ExpandRow
 import com.saavdhan.app.ui.components.HeroActionCard
 import com.saavdhan.app.ui.components.InfoCard
@@ -78,7 +79,8 @@ fun AppDetailScreen(
     viewModel: ScanViewModel,
     packageName: String,
     onBack: () -> Unit,
-    onStartCleanup: () -> Unit
+    onStartCleanup: () -> Unit,
+    onOpenHelp: () -> Unit
 ) {
     // Re-read this one app now and on every return, so the page is right even when a warning
     // notification opened it before any scan, or the user just uninstalled the app.
@@ -187,6 +189,8 @@ fun AppDetailScreen(
                     buttonText = stringResource(R.string.start_cleanup),
                     onClick = onStartCleanup
                 )
+                // A warning opens this page, often while the scammer is still on the phone.
+                EmergencyCard(onClick = onOpenHelp, modifier = Modifier.padding(top = 4.dp))
             }
 
             // What this app could do

@@ -95,6 +95,14 @@ class CleanupEngineTest {
     }
 
     @Test
+    fun `with another dangerous app still installed we do not call the accounts the last step`() {
+        val plan = CleanupEngine.plan(removed.copy(otherThreatsRemain = true))
+        assertFalse(plan.steps.map { it.id }.contains(CleanupStepId.SECURE_ACCOUNTS))
+        assertTrue(plan.threatRemoved)
+        assertTrue(plan.steps.all { it.status == StepStatus.DONE })
+    }
+
+    @Test
     fun `turning airplane mode off after removal does not send the user back to step one`() {
         val plan = CleanupEngine.plan(removed.copy(isIsolated = false))
         assertEquals(StepStatus.DONE, plan.statusOf(CleanupStepId.ISOLATE))

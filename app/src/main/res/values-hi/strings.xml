@@ -30,6 +30,8 @@
     <string name="share_subject">सावधान फ़ोन जाँच</string>
     <string name="share_intro">सावधान ने इस फ़ोन को स्कैम ऐप्स के लिए जाँचा।</string>
     <string name="share_safe">अच्छी खबर — कोई खतरनाक ऐप नहीं मिला।</string>
+    <string name="share_partial">कोई खतरनाक ऐप नहीं मिला, लेकिन इस फ़ोन ने सावधान को सभी ऐप्स जाँचने नहीं दिए। जब हो सके, कृपया खुद भी देख लें।</string>
+    <string name="share_partial_note">इस फ़ोन ने सावधान को सभी ऐप्स जाँचने नहीं दिए, इसलिए और भी हो सकते हैं।</string>
     <string name="share_found_header">इन ऐप्स पर ध्यान देने की ज़रूरत है:</string>
     <string name="share_app_line">• %1$s — %2$s</string>
     <string name="share_advice">कृपया इस फ़ोन का इस्तेमाल करने वाले का हाल लें, और इन्हें हटाने में मदद करें।</string>
@@ -62,7 +64,7 @@
     <string name="detail_what_title">यह ऐप क्या कर सकता है</string>
     <string name="detail_what_critical">इस ऐप के पास वैसी शक्तियाँ हैं जो बैंक-स्कैम स्पाईवेयर इस्तेमाल करता है। ऐसे ऐप्स आपकी स्क्रीन देख सकते हैं, आपके OTP पढ़ सकते हैं, और खुद को हटाने से रोक सकते हैं। अगर आपने इसे जानबूझकर इंस्टॉल नहीं किया है, तो इसे खतरनाक मानें और हटा दें।</string>
     <string name="detail_what_high">इस ऐप के पास ताकतवर अनुमतियाँ हैं जिनका स्कैम ऐप्स अक्सर दुरुपयोग करते हैं। अगर आप इसे साफ़ तौर पर नहीं पहचानते और इस पर भरोसा नहीं करते, तो इसे हटा दें।</string>
-    <string name="detail_what_suspicious">इस ऐप में एक चेतावनी संकेत है। अगर यह कुछ ऐसा है जो आपने जानबूझकर इंस्टॉल किया है — जैसे पासवर्ड मैनेजर या स्क्रीन रीडर — तो यह बिलकुल ठीक हो सकता है। पक्का करें कि आप इसे पहचानते हैं।</string>
+    <string name="detail_what_suspicious">इस ऐप में कुछ चेतावनी संकेत हैं। अगर यह कुछ ऐसा है जो आपने जानबूझकर इंस्टॉल किया है — जैसे पासवर्ड मैनेजर या स्क्रीन रीडर — तो यह बिलकुल ठीक हो सकता है। पक्का करें कि आप इसे पहचानते हैं।</string>
     <string name="detail_what_low">इस ऐप के लिए हमें कोई मजबूत चेतावनी संकेत नहीं मिला।</string>
     <string name="detail_allowlisted_note">यह एक बिल्ट-इन या जाना-पहचाना ऐप है। हम इसे सिर्फ़ इसलिए दिखाते हैं ताकि आपको पूरी तस्वीर दिखे।</string>
 
@@ -77,11 +79,11 @@
     <!-- Actions (deep links) -->
     <string name="action_app_info">इस ऐप की सेटिंग खोलें</string>
     <string name="action_uninstall">इस ऐप को हटाएँ</string>
-    <string name="action_accessibility">इसकी Accessibility बंद करें</string>
-    <string name="action_device_admin">इसकी एडमिन शक्ति हटाएँ</string>
+    <string name="action_accessibility">Accessibility सेटिंग खोलें</string>
+    <string name="action_device_admin">एडमिन सेटिंग खोलें</string>
     <string name="action_app_info_hint">यहाँ से आप Force Stop कर सकते हैं, अनुमतियाँ बदल सकते हैं, या हटा सकते हैं।</string>
-    <string name="action_accessibility_hint">खुलने वाली सूची में, इस ऐप को ढूँढें और इसे बंद (OFF) करें।</string>
-    <string name="action_device_admin_hint">सूची में इस ऐप को ढूँढें और Deactivate पर टैप करें, फिर वापस आएँ।</string>
+    <string name="action_accessibility_hint">खुलने वाली सूची में इस ऐप पर टैप करें और इसे बंद (OFF) करें। यह \"डाउनलोड किए गए ऐप\" (Downloaded apps या Installed apps) में हो सकता है। फिर यहाँ वापस आएँ।</string>
+    <string name="action_device_admin_hint">खुलने वाली सूची में इस ऐप पर टैप करें, फिर Deactivate दबाएँ। फिर यहाँ वापस आएँ।</string>
 
     <!-- Settings -->
     <string name="settings_title">सेटिंग</string>
@@ -125,7 +127,7 @@
     <string name="cleanup_step_counter">कदम %1$d / %2$d</string>
 
     <string name="step_isolate_title">फ़ोन को अलग करें</string>
-    <string name="step_isolate_desc">Airplane मोड चालू करें ताकि सफ़ाई के दौरान यह ऐप आपकी जानकारी न भेज सके।</string>
+    <string name="step_isolate_desc">Airplane मोड चालू करें, और देख लें कि Wi-Fi भी बंद है। तब सफ़ाई के दौरान यह ऐप आपकी जानकारी नहीं भेज पाएगा।</string>
     <string name="step_isolate_action">Airplane सेटिंग खोलें</string>
     <string name="step_isolate_hint">या ऊपर से नीचे स्वाइप करें और Airplane मोड बटन पर टैप करें।</string>
 
@@ -145,12 +147,14 @@
     <string name="uninstall_try_again">फिर से कोशिश करें</string>
     <string name="uninstall_removed">%1$s हटा दिया गया</string>
     <string name="uninstall_removed_announce">%1$s आपके फ़ोन से हटा दिया गया। अगला: अपने खाते सुरक्षित करें।</string>
+    <string name="uninstall_removed_announce_more">%1$s हटा दिया गया। एक और खतरनाक ऐप अभी बाकी है।</string>
 
     <string name="step_secure_title">अपने खातों को सुरक्षित करें</string>
-    <string name="step_secure_desc">किसी दूसरे डिवाइस से, अपने बैंक और UPI के पासवर्ड बदलें। ऐसे किसी भी भुगतान अनुरोध या ऑटो-पे मैंडेट पर नज़र रखें जो आपने नहीं बनाया, और उन्हें रद्द करें।</string>
+    <string name="step_secure_desc">अपने कार्ड पर छपे नंबर पर बैंक को कॉल करें। उनसे UPI और नेट बैंकिंग ब्लॉक करने को कहें, और पूछें कि नया पासवर्ड और UPI PIN कब बनाएँ। जो भुगतान अनुरोध या ऑटो-पे आपने नहीं बनाया, उसे रद्द करें।</string>
 
     <string name="cleanup_done_title">खतरनाक ऐप हट गया है</string>
-    <string name="cleanup_done_desc">बहुत बढ़िया। आख़िरी काम: किसी दूसरे डिवाइस से अपने खातों को सुरक्षित करें।</string>
+    <string name="cleanup_gone_title">%1$s हट गया है</string>
+    <string name="cleanup_done_desc">बहुत बढ़िया। आख़िरी काम: अपने खातों को सुरक्षित करें।</string>
 
     <string name="safe_mode_title">अब भी नहीं हट रहा?</string>
     <string name="safe_mode_desc">कुछ स्कैम ऐप्स ये स्क्रीन खुलते ही बंद कर देते हैं। Safe Mode में सभी डाउनलोड किए गए ऐप्स रुक जाते हैं, इसलिए यह ऐप आपको रोक नहीं पाएगा।\n\n1. पावर बटन दबाकर रखें। फिर \"Power off\" को तब तक दबाकर रखें जब तक \"Safe mode\" न दिखे, और OK पर टैप करें। (कुछ फ़ोन में तरीका अलग होता है। मोबाइल की दुकान वाले मदद कर सकते हैं।)\n2. तब सावधान भी बंद रहेगा, इसलिए यह याद रखें: सेटिंग खोलें, फिर Apps, खतरनाक ऐप पर टैप करें, और Uninstall दबाएँ।\n3. फ़ोन को सामान्य तरीके से रीस्टार्ट करें।</string>
@@ -185,6 +189,7 @@
     <string name="result_checked_count">%1$d ऐप्स की जाँच हुई</string>
     <string name="result_only_mild_body">नीचे दिए ऐप्स शायद ठीक हैं, फिर भी एक नज़र डाल लें।</string>
     <string name="result_partial_title">हम सभी ऐप्स की जाँच नहीं कर पाए</string>
+    <string name="result_fix_one">इसे अभी हटाएँ</string>
     <string name="result_fix_worst">पहले सबसे खतरनाक ऐप हटाएँ</string>
     <string name="known_section">ऐप्स जिन्हें आप जानते हैं (%1$d)</string>
 
@@ -203,7 +208,7 @@
     <string name="help_card_action">देखें कि अभी क्या करना है</string>
     <string name="help_title">अभी मदद लें</string>
     <string name="help_hangup_title">फ़ोन काट दें</string>
-    <string name="help_hangup_body">कोई भी बैंक, पुलिस या कंपनी आपसे ऐप इंस्टॉल करने, OTP बताने या कॉल पर बने रहने को नहीं कहती। वीडियो कॉल पर कोई आपको गिरफ़्तार नहीं कर सकता।</string>
+    <string name="help_hangup_body">कोई भी बैंक, पुलिस या कंपनी फ़ोन करके आपसे ऐप इंस्टॉल करने, OTP बताने या कॉल पर बने रहने को नहीं कहती। वीडियो कॉल पर कोई आपको गिरफ़्तार नहीं कर सकता।</string>
     <string name="help_1930_title">पैसे कट गए? 1930 पर कॉल करें</string>
     <string name="help_1930_body">यह भारत की राष्ट्रीय साइबर क्राइम हेल्पलाइन है। तुरंत कॉल करें। जितनी जल्दी कॉल करेंगे, पैसे रुकने की उम्मीद उतनी ज़्यादा है।</string>
     <string name="help_1930_button">1930 पर कॉल करें</string>
@@ -212,7 +217,7 @@
     <string name="help_app_title">उनका भेजा हुआ ऐप हटाएँ</string>
     <string name="help_app_body">अगर आपने किसी का भेजा हुआ ऐप इंस्टॉल किया है, तो सावधान उसे ढूँढने और हटाने में मदद करेगा।</string>
     <string name="help_report_title">शिकायत दर्ज करें</string>
-    <string name="help_report_body">किसी दूसरे फ़ोन या कंप्यूटर पर cybercrime.gov.in खोलें। मैसेज और स्क्रीनशॉट सबूत के तौर पर संभालकर रखें।</string>
+    <string name="help_report_body">किसी दूसरे फ़ोन या कंप्यूटर पर cybercrime.\u200Bgov.\u200Bin खोलें। मैसेज और स्क्रीनशॉट सबूत के तौर पर संभालकर रखें।</string>
     <string name="help_airplane_note">Airplane मोड चालू है, इसलिए कॉल नहीं लगेगी। कॉल करने के लिए इसे बंद करें, या किसी दूसरे फ़ोन से कॉल करें।</string>
     <string name="help_dial_failed">इस फ़ोन से कॉल शुरू नहीं हो पाई। किसी भी फ़ोन से 1930 डायल करें।</string>
 
@@ -233,9 +238,10 @@
     <string name="step_reconnect_title">Airplane मोड बंद करें</string>
     <string name="step_reconnect_desc">ऐप हट गया है। Airplane मोड बंद करें ताकि आपके कॉल और मैसेज फिर से चालू हो जाएँ।</string>
     <string name="cleanup_trouble">अटक गए? ऐप नहीं हट रहा?</string>
-    <string name="cleanup_more_title">एक और ऐप हटाना है</string>
-    <string name="cleanup_more_body">इस फ़ोन में एक और खतरनाक ऐप है। अगर Airplane मोड चालू है, तो उसके हटने तक इसे चालू रखें।</string>
+    <string name="cleanup_more_title">एक और खतरनाक ऐप अभी बाकी है</string>
+    <string name="cleanup_more_body">उसे भी हटाएँ। अगर Airplane मोड चालू है, तो उसके हटने तक इसे चालू रखें।</string>
     <string name="cleanup_finish">फ़ोन दोबारा जाँचें</string>
+    <string name="cleanup_other_app">दूसरा ऐप दिखाएँ</string>
 
     <!-- Settings: alerts -->
     <string name="settings_alerts_on">अलर्ट चालू हैं।</string>

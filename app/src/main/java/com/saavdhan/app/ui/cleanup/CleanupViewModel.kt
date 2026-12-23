@@ -66,6 +66,18 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
     var isolationSkipped by mutableStateOf(savedState.get<Boolean>("isolationSkipped") ?: false)
         private set
 
+    /** The user opened the admin settings and came back, and the app still holds admin power. */
+    var adminStillOn by mutableStateOf(false)
+        private set
+    private var adminTried: Boolean
+        get() = savedState.get("adminTried") ?: false
+        set(value) = savedState.set("adminTried", value)
+
+    /** Call right before opening the admin settings. */
+    fun onAdminSettingsOpened() {
+        adminTried = true
+    }
+
     /** True if another dangerous app is on the phone too: then staying offline is still right. */
     var otherThreatsRemain by mutableStateOf(false)
         private set
@@ -100,6 +112,7 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
         uninstallAttemptAt = null
         viewModelScope.launch {
             val state = readAndLabel()
+            adminStillOn = adminTried && state.isDeviceAdmin
             if (!state.isInstalled && uninstallIsCurrent()) {
                 celebrateRemoved(state) // gone while we were away: still the user's win
             } else {

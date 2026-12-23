@@ -228,7 +228,8 @@ fun SaavdhanApp(
                 viewModel = scanViewModel,
                 packageName = pkg,
                 onBack = { goHome() },
-                onStartCleanup = { navController.navigate(Routes.cleanup(pkg)) }
+                onStartCleanup = { navController.navigate(Routes.cleanup(pkg)) },
+                onOpenHelp = { navController.navigate(Routes.HELP) }
             )
         }
         composable(

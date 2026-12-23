@@ -31,6 +31,8 @@
     <string name="share_subject">Saavdhan phone check</string>
     <string name="share_intro">Saavdhan checked this phone for scam apps.</string>
     <string name="share_safe">Good news — no dangerous apps were found.</string>
+    <string name="share_partial">No dangerous apps were found, but this phone did not let Saavdhan check every app. Please look at it yourself when you can.</string>
+    <string name="share_partial_note">This phone did not let Saavdhan check every app, so there may be more.</string>
     <string name="share_found_header">These apps need attention:</string>
     <string name="share_app_line">• %1$s — %2$s</string>
     <string name="share_advice">Please check on whoever uses this phone, and help them remove these.</string>
@@ -63,7 +65,7 @@
     <string name="detail_what_title">What this app could do</string>
     <string name="detail_what_critical">This app has powers that banking-scam spyware uses. Apps like this can watch your screen, read your OTPs, and stop you from removing them. If you did not install it on purpose, treat it as dangerous and remove it.</string>
     <string name="detail_what_high">This app holds powerful permissions that scam apps often misuse. If you do not clearly recognise and trust it, you should remove it.</string>
-    <string name="detail_what_suspicious">This app shows one warning sign. It may be perfectly fine if it is something you installed on purpose — like a password manager or a screen reader. Check that you recognise it.</string>
+    <string name="detail_what_suspicious">This app shows some warning signs. It may be perfectly fine if it is something you installed on purpose — like a password manager or a screen reader. Check that you recognise it.</string>
     <string name="detail_what_low">We did not find strong warning signs for this app.</string>
     <string name="detail_allowlisted_note">This is a built-in or well-known app. We show it only so you can see the full picture.</string>
 
@@ -78,11 +80,11 @@
     <!-- Actions (deep links) -->
     <string name="action_app_info">Open this app\'s settings page</string>
     <string name="action_uninstall">Uninstall this app</string>
-    <string name="action_accessibility">Turn off its Accessibility</string>
-    <string name="action_device_admin">Remove its admin power</string>
+    <string name="action_accessibility">Open Accessibility settings</string>
+    <string name="action_device_admin">Open admin settings</string>
     <string name="action_app_info_hint">From here you can Force Stop, change permissions, or uninstall.</string>
-    <string name="action_accessibility_hint">In the list that opens, find this app and switch it OFF.</string>
-    <string name="action_device_admin_hint">Find this app in the list and tap Deactivate, then come back.</string>
+    <string name="action_accessibility_hint">In the list that opens, tap this app and switch it OFF. It may be under \"Downloaded apps\" or \"Installed apps\". Then come back here.</string>
+    <string name="action_device_admin_hint">In the list that opens, tap this app, then tap Deactivate. Then come back here.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -126,7 +128,7 @@
     <string name="cleanup_step_counter">Step %1$d of %2$d</string>
 
     <string name="step_isolate_title">Isolate the phone</string>
-    <string name="step_isolate_desc">Turn on Airplane mode so the app can\'t send your information while you clean up.</string>
+    <string name="step_isolate_desc">Turn on Airplane mode, and check that Wi-Fi is off too. Then the app can\'t send your information while you clean up.</string>
     <string name="step_isolate_action">Open Airplane settings</string>
     <string name="step_isolate_hint">Or swipe down from the top and tap the Airplane mode button.</string>
 
@@ -146,12 +148,14 @@
     <string name="uninstall_try_again">Try again</string>
     <string name="uninstall_removed">%1$s has been removed</string>
     <string name="uninstall_removed_announce">%1$s has been removed from your phone. Next: secure your accounts.</string>
+    <string name="uninstall_removed_announce_more">%1$s has been removed. Another dangerous app is still here.</string>
 
     <string name="step_secure_title">Secure your accounts</string>
-    <string name="step_secure_desc">From a DIFFERENT device, change your bank and UPI passwords. Watch for any payment requests or auto-pay mandates you did not set up, and cancel them.</string>
+    <string name="step_secure_desc">Call your bank on the number on your card. Ask them to block UPI and net banking, and to tell you when to set new passwords and a new UPI PIN. Cancel any payment request or auto-pay you did not set up.</string>
 
     <string name="cleanup_done_title">The dangerous app is gone</string>
-    <string name="cleanup_done_desc">Well done. One last thing: secure your accounts from another device.</string>
+    <string name="cleanup_gone_title">%1$s is gone</string>
+    <string name="cleanup_done_desc">Well done. One last thing: secure your accounts.</string>
 
     <string name="safe_mode_title">Still won\'t go away?</string>
     <string name="safe_mode_desc">Some scam apps close these screens before you can act. Safe Mode stops every downloaded app, so this one cannot interfere.\n\n1. Press and hold the power button. Then press and hold \"Power off\" until \"Safe mode\" appears, and tap OK. (Some phones do this differently. A phone shop can help.)\n2. Saavdhan will be off too, so remember this: open Settings, then Apps, tap the dangerous app, and tap Uninstall.\n3. Restart the phone normally.</string>
@@ -186,6 +190,7 @@
     <string name="result_checked_count">%1$d apps checked</string>
     <string name="result_only_mild_body">The apps below are probably fine, but worth a quick look.</string>
     <string name="result_partial_title">We could not check every app</string>
+    <string name="result_fix_one">Fix it now</string>
     <string name="result_fix_worst">Fix the most dangerous one first</string>
     <string name="known_section">Apps you said you know (%1$d)</string>
 
@@ -204,7 +209,7 @@
     <string name="help_card_action">See what to do right now</string>
     <string name="help_title">Get help now</string>
     <string name="help_hangup_title">Hang up the call</string>
-    <string name="help_hangup_body">No bank, police officer or company will ask you to install an app, share an OTP, or stay on a call. Nobody can arrest you over a video call.</string>
+    <string name="help_hangup_body">No bank, police officer or company will phone you and ask you to install an app, share an OTP, or stay on the call. Nobody can arrest you over a video call.</string>
     <string name="help_1930_title">Money gone? Call 1930</string>
     <string name="help_1930_body">This is India\'s national cyber crime helpline. Call right away. The sooner you call, the better the chance of stopping the money.</string>
     <string name="help_1930_button">Call 1930</string>
@@ -213,7 +218,7 @@
     <string name="help_app_title">Remove the app they sent</string>
     <string name="help_app_body">If you installed an app someone sent you, Saavdhan can help you find it and remove it.</string>
     <string name="help_report_title">Make a complaint</string>
-    <string name="help_report_body">On another phone or computer, go to cybercrime.gov.in. Keep the messages and screenshots as proof.</string>
+    <string name="help_report_body">On another phone or computer, go to cybercrime.\u200Bgov.\u200Bin. Keep the messages and screenshots as proof.</string>
     <string name="help_airplane_note">Airplane mode is on, so calls will not go through. Turn it off to call, or use another phone.</string>
     <string name="help_dial_failed">This phone could not start the call. Dial 1930 from any phone.</string>
 
@@ -234,9 +239,10 @@
     <string name="step_reconnect_title">Turn Airplane mode off</string>
     <string name="step_reconnect_desc">The app is gone. Turn Airplane mode off so your calls and messages work again.</string>
     <string name="cleanup_trouble">Stuck? The app will not go away</string>
-    <string name="cleanup_more_title">One more thing to remove</string>
-    <string name="cleanup_more_body">Another dangerous app is still on this phone. If Airplane mode is on, keep it on until that app is gone too.</string>
+    <string name="cleanup_more_title">Another dangerous app is still here</string>
+    <string name="cleanup_more_body">Remove that one too. If Airplane mode is on, keep it on until it is gone.</string>
     <string name="cleanup_finish">Check the phone again</string>
+    <string name="cleanup_other_app">Show the other app</string>
 
     <!-- Settings: alerts -->
     <string name="settings_alerts_on">Alerts are on.</string>

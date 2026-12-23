@@ -87,6 +87,7 @@ import com.saavdhan.app.ui.components.RiskChip
 import com.saavdhan.app.ui.components.SecondaryButton
 import com.saavdhan.app.ui.labelRes
 import com.saavdhan.app.ui.onColor
+import com.saavdhan.app.ui.textColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -242,10 +243,11 @@ private fun ResultsContent(
                 onFixWorst = { serious.firstOrNull()?.let { actions.onAppClick(it.app.packageName) } }
             )
         }
+        // Above the list: more dangerous apps must never push help further away.
+        item(key = "help") { EmergencyCard(onClick = actions.onOpenHelp) }
         items(serious, key = { it.app.packageName }) { item ->
             AppRiskCard(item, onClick = { actions.onAppClick(item.app.packageName) })
         }
-        item(key = "help") { EmergencyCard(onClick = actions.onOpenHelp) }
         if (issue != null) {
             item(key = "protection") {
                 ProtectionCard(issue, onTurnOnAlerts = actions.onTurnOnAlerts, onLater = onDismissBatteryCard)
@@ -286,7 +288,7 @@ private fun ResultsContent(
                 } else {
                     SecondaryButton(text = stringResource(R.string.scan_again), onClick = onScanAgain)
                 }
-                ShareResultButton(flagged)
+                ShareResultButton(flagged, partial)
             }
         }
     }
@@ -348,7 +350,8 @@ private fun SummaryCard(
             if (serious.isNotEmpty()) PhoneHealthBar(worst = level)
             if (body != null) Text(body, style = MaterialTheme.typography.bodyLarge)
             if (serious.isNotEmpty()) {
-                PrimaryButton(text = stringResource(R.string.result_fix_worst), onClick = onFixWorst)
+                val fixLabel = if (serious.size == 1) R.string.result_fix_one else R.string.result_fix_worst
+                PrimaryButton(text = stringResource(fixLabel), onClick = onFixWorst)
             }
         }
     }
@@ -410,7 +413,7 @@ private fun ProtectionText(@StringRes title: Int, @StringRes body: Int) {
  * can read, via the phone's own share sheet (WhatsApp/SMS). No network.
  */
 @Composable
-private fun ShareResultButton(flagged: List<AssessedApp>) {
+private fun ShareResultButton(flagged: List<AssessedApp>, partial: Boolean) {
     val context = LocalContext.current
     val shareLabel = stringResource(R.string.action_share_result)
     SecondaryButton(
@@ -425,7 +428,12 @@ private fun ShareResultButton(flagged: List<AssessedApp>) {
                 safeLine = context.getString(R.string.share_safe),
                 foundHeader = context.getString(R.string.share_found_header),
                 advice = context.getString(R.string.share_advice),
-                footer = context.getString(R.string.share_footer)
+                footer = context.getString(R.string.share_footer),
+                incompleteNote = when {
+                    !partial -> null
+                    flagged.isEmpty() -> context.getString(R.string.share_partial)
+                    else -> context.getString(R.string.share_partial_note)
+                }
             )
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
@@ -443,8 +451,8 @@ private fun ShareResultButton(flagged: List<AssessedApp>) {
 }
 
 /**
- * A glanceable phone-health meter: four segments, green→red, filled up to the worst risk found, with
- * the verdict word beneath it in that colour. Answers "how bad is my phone, overall?" in one look,
+ * A glanceable phone-health meter: four segments, filled up to the worst risk found in
+ * that risk's colour, with the verdict word beneath it. Answers "how bad is my phone, overall?" in one look,
  * above the card list — for a non-technical user who shouldn't have to count cards to feel the stakes.
  * Reuses the existing risk colours and labels; the bar is decorative (the word carries the meaning to
  * a screen reader).
@@ -463,7 +471,7 @@ private fun PhoneHealthBar(worst: RiskLevel) {
                         .clip(RoundedCornerShape(50))
                         .background(
                             if (filled) {
-                                level.color()
+                                worst.color()
                             } else {
                                 MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
                             }
@@ -474,7 +482,7 @@ private fun PhoneHealthBar(worst: RiskLevel) {
         Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(worst.labelRes()),
-            color = worst.color(),
+            color = worst.textColor(),
             style = MaterialTheme.typography.headlineSmall
         )
     }

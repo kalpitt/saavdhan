@@ -24,9 +24,10 @@ object CleanupEngine {
             }
             add(CleanupStepId.UNINSTALL to !state.isInstalled)
             // Account-security advice only appears once the threat is actually gone, and is never
-            // auto-marked "done" — it's the user's final action.
-            if (!state.isInstalled) {
-                if (state.isIsolated && !state.otherThreatsRemain) add(CleanupStepId.RECONNECT to false)
+            // auto-marked "done" — it's the user's final action. With another dangerous app still
+            // here, both wait: "one last thing" would be untrue, and new passwords could be stolen.
+            if (!state.isInstalled && !state.otherThreatsRemain) {
+                if (state.isIsolated) add(CleanupStepId.RECONNECT to false)
                 add(CleanupStepId.SECURE_ACCOUNTS to false)
             }
         }

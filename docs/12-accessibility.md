@@ -27,7 +27,8 @@ the edge case.
 | "Very dangerous" chip — white on `#C62828` | 5.6:1 | ✅ Pass |
 | "Looks okay" chip — white on `#2E7D32` | 5.1:1 | ✅ Pass |
 | "Worth checking" chip — ~~white~~ on `#F9A825` | ~~1.97:1 ❌~~ → **fixed 2026-06-13**: now dark text (`#212121`), ≈9:1 | ✅ Pass |
-| "Dangerous" chip — white on `#EF6C00` | 3.1:1 | ⚠️ Passes only as *large text* (the chip is 18sp semibold, which qualifies). If we ever shrink the chip font, darken the orange instead. |
+| "Dangerous" chip — `#212121` on `#EF6C00` | 5.2:1 | ✅ |
+| "Dangerous" verdict text — `#B34700` on its pale card | 4.6:1 | ✅ |
 
 ## Human checklist (needs a real phone + judgment)
 

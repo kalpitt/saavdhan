@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -70,6 +71,9 @@ import com.saavdhan.app.ui.components.InfoCard
 import com.saavdhan.app.ui.components.NumberBadge
 import com.saavdhan.app.ui.components.PrimaryButton
 import com.saavdhan.app.ui.components.SecondaryButton
+
+/** From this font size on, side notes ("Step 1 of 4", "Done") get a line of their own. */
+private const val LARGE_TEXT = 1.5f
 
 /**
  * The guided-cleanup checklist. It re-reads the phone's live state every time the screen resumes
@@ -141,18 +145,31 @@ fun CleanupScreen(
         ) {
             if (plan == null) return@Column // first frame, before the live state is read
 
-            if (label.isNotEmpty()) {
+            if (label.isNotEmpty() && !plan.threatRemoved) {
                 Text(label, style = MaterialTheme.typography.headlineSmall)
             }
 
             // Celebrate the moment the threat is gone, before the "secure your accounts" step.
             if (plan.threatRemoved) {
                 Text(
-                    stringResource(R.string.cleanup_done_title),
-                    style = MaterialTheme.typography.titleLarge,
+                    if (label.isEmpty()) {
+                        stringResource(R.string.cleanup_done_title)
+                    } else {
+                        stringResource(R.string.cleanup_gone_title, label)
+                    },
+                    style = MaterialTheme.typography.headlineSmall,
                     color = RiskLevel.LOW.color()
                 )
-                InfoCard(text = stringResource(R.string.cleanup_done_desc))
+                if (viewModel.otherThreatsRemain) {
+                    // Said first, and loudly: a relieved user stops reading right here.
+                    WarningCard(
+                        title = stringResource(R.string.cleanup_more_title),
+                        body = stringResource(R.string.cleanup_more_body)
+                    )
+                    PrimaryButton(text = stringResource(R.string.cleanup_other_app), onClick = onFinish)
+                } else {
+                    InfoCard(text = stringResource(R.string.cleanup_done_desc))
+                }
                 Spacer(Modifier.height(4.dp))
             }
 
@@ -162,7 +179,7 @@ fun CleanupScreen(
                     step = step,
                     number = index + 1,
                     total = plan.steps.size,
-                    onAction = actionFor(step.id, packageName, context, coachAccessibility, coachDeviceAdmin, viewModel::onUninstallRequested),
+                    onAction = actionFor(step.id, packageName, context, coachAccessibility, coachDeviceAdmin, viewModel),
                     onSkip = if (step.id == CleanupStepId.ISOLATE) viewModel::skipIsolation else null,
                     skipped = step.id == CleanupStepId.ISOLATE && viewModel.isolationSkipped,
                     // Offered only on the steps the helper can float over, and never pushed.
@@ -173,27 +190,24 @@ fun CleanupScreen(
                     },
                     onFallback = fallbackFor(step.id, packageName, context, viewModel::onUninstallRequested),
                     uninstallPhase = if (step.id == CleanupStepId.UNINSTALL) viewModel.uninstallPhase else UninstallPhase.IDLE,
-                    appLabel = label
+                    appLabel = label,
+                    otherThreatsRemain = viewModel.otherThreatsRemain
                 )
             }
 
             if (plan.threatRemoved) {
                 Spacer(Modifier.height(4.dp))
-                if (viewModel.otherThreatsRemain) {
-                    WarningCard(
-                        title = stringResource(R.string.cleanup_more_title),
-                        body = stringResource(R.string.cleanup_more_body)
-                    )
+                if (!viewModel.otherThreatsRemain) {
+                    PrimaryButton(text = stringResource(R.string.cleanup_finish), onClick = onFinish)
                 }
-                PrimaryButton(text = stringResource(R.string.cleanup_finish), onClick = onFinish)
                 // This is when people discover the missing money.
                 EmergencyCard(onClick = onOpenHelp)
             } else {
                 // Safe Mode and factory reset are frightening to read next to step 1, so they stay
-                // behind one row, which opens itself only at the point where the app may resist removal.
+                // behind one row, which opens itself only once the user has tried and the app is still in the way.
                 // Spyware that slams Settings shut leaves no trace we can detect, so the row is
                 // always there for the user to open.
-                val resists = (plan.showSafeModeEscalation && currentStep == CleanupStepId.REMOVE_ADMIN) ||
+                val resists = (plan.showSafeModeEscalation && viewModel.adminStillOn) ||
                     viewModel.uninstallPhase == UninstallPhase.NOT_REMOVED
                 var opened by rememberSaveable { mutableStateOf(false) }
                 val showTrouble = opened || resists
@@ -206,6 +220,20 @@ fun CleanupScreen(
                     )
                 }
                 if (showTrouble) {
+                    // The mildest way out comes first. The uninstall step already has this button.
+                    if (currentStep != CleanupStepId.UNINSTALL) {
+                        SecondaryButton(
+                            text = stringResource(R.string.action_app_info),
+                            // Not an uninstall attempt, so nothing later says "it wasn't removed".
+                            // If the app is removed there, the check on return notices.
+                            onClick = { SettingsDeepLinks.launch(context, SettingsDeepLinks.appInfo(packageName)) }
+                        )
+                        Text(
+                            stringResource(R.string.action_app_info_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     WarningCard(
                         title = stringResource(R.string.safe_mode_title),
                         body = stringResource(R.string.safe_mode_desc)
@@ -222,6 +250,7 @@ fun CleanupScreen(
                     text = stringResource(R.string.cleanup_recheck),
                     onClick = { viewModel.refresh() }
                 )
+                EmergencyCard(onClick = onOpenHelp)
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -240,9 +269,11 @@ private fun StepCard(
     onEnableHelper: (() -> Unit)?,
     onFallback: (() -> Unit)?,
     uninstallPhase: UninstallPhase,
-    appLabel: String
+    appLabel: String,
+    otherThreatsRemain: Boolean
 ) {
     val title = stringResource(step.id.titleRes())
+    val largeText = LocalDensity.current.fontScale >= LARGE_TEXT
     when (step.status) {
         // Never claim something was done when the user passed over it.
         StepStatus.DONE -> if (skipped) {
@@ -297,16 +328,17 @@ private fun StepCard(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        stringResource(R.string.cleanup_step_counter, number, total),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    if (!largeText) StepCounter(number, total)
                 }
+                if (largeText) StepCounter(number, total)
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(step.id.descRes()), style = MaterialTheme.typography.bodyLarge)
+                // What to do on the next screen has to be read before it opens.
+                step.id.instructionRes()?.let {
+                    Text(stringResource(it), style = MaterialTheme.typography.bodyLarge)
+                }
                 when (uninstallPhase) {
-                    UninstallPhase.REMOVED -> RemovedConfirmation(appLabel)
+                    UninstallPhase.REMOVED -> RemovedConfirmation(appLabel, otherThreatsRemain)
 
                     // Waited long enough: App info becomes the main way forward, Uninstall a retry.
                     UninstallPhase.NOT_REMOVED -> {
@@ -373,6 +405,15 @@ private fun StepCard(
     }
 }
 
+@Composable
+private fun StepCounter(number: Int, total: Int) {
+    Text(
+        stringResource(R.string.cleanup_step_counter, number, total),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
 /** Icon + words (never colour alone), announced politely to TalkBack when it changes. */
 @Composable
 private fun StatusLine(text: String, icon: @Composable () -> Unit, announce: Boolean = true) {
@@ -395,14 +436,17 @@ private fun SmallSpinner() {
 
 /** The calm win: a check that grows in, one haptic tick, and a spoken confirmation. */
 @Composable
-private fun RemovedConfirmation(appLabel: String) {
+private fun RemovedConfirmation(appLabel: String, otherThreatsRemain: Boolean) {
     val haptic = LocalHapticFeedback.current
     val grow = remember { Animatable(0.6f) }
     LaunchedEffect(Unit) {
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         grow.animateTo(1f, tween(durationMillis = 250)) // Compose honours the system "remove animations" setting
     }
-    val announce = stringResource(R.string.uninstall_removed_announce, appLabel)
+    val announce = stringResource(
+        if (otherThreatsRemain) R.string.uninstall_removed_announce_more else R.string.uninstall_removed_announce,
+        appLabel
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -443,21 +487,24 @@ private fun StepHeader(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         icon()
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
-            modifier = Modifier.weight(1f)
-        )
-        if (trailing != null) {
-            Text(
-                trailing,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else RiskLevel.LOW.color(),
-                fontWeight = FontWeight.SemiBold
-            )
+        val titleColor = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified
+        val largeText = LocalDensity.current.fontScale >= LARGE_TEXT
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
+            if (trailing != null && largeText) StepStatusText(trailing, dimmed)
         }
+        if (trailing != null && !largeText) StepStatusText(trailing, dimmed)
     }
+}
+
+@Composable
+private fun StepStatusText(text: String, dimmed: Boolean) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = if (dimmed) MaterialTheme.colorScheme.onSurfaceVariant else RiskLevel.LOW.color(),
+        fontWeight = FontWeight.SemiBold
+    )
 }
 
 /** A prominent warning/escalation card (Safe Mode, factory reset). */
@@ -522,6 +569,13 @@ private fun CleanupStepId.actionRes(): Int? = when (this) {
     CleanupStepId.SECURE_ACCOUNTS -> null
 }
 
+/** For the steps that end in a long Settings list: which row to tap, and to come back afterwards. */
+private fun CleanupStepId.instructionRes(): Int? = when (this) {
+    CleanupStepId.DISABLE_ACCESSIBILITY -> R.string.action_accessibility_hint
+    CleanupStepId.REMOVE_ADMIN -> R.string.action_device_admin_hint
+    else -> null
+}
+
 private fun CleanupStepId.hintRes(): Int? = when (this) {
     CleanupStepId.ISOLATE, CleanupStepId.RECONNECT -> R.string.step_isolate_hint
     CleanupStepId.UNINSTALL -> R.string.step_uninstall_hint
@@ -539,7 +593,7 @@ private fun actionFor(
     context: android.content.Context,
     coachAccessibility: String,
     coachDeviceAdmin: String,
-    onUninstallRequested: () -> Unit
+    viewModel: CleanupViewModel
 ): (() -> Unit)? = when (id) {
     CleanupStepId.ISOLATE, CleanupStepId.RECONNECT -> {
         { SettingsDeepLinks.launch(context, SettingsDeepLinks.airplaneSettings(), SettingsDeepLinks.mainSettings()) }
@@ -552,13 +606,14 @@ private fun actionFor(
     }
     CleanupStepId.REMOVE_ADMIN -> {
         {
+            viewModel.onAdminSettingsOpened() // so coming back with it still on is noticed
             OverlayCoach.show(context, coachDeviceAdmin)
             SettingsDeepLinks.launch(context, SettingsDeepLinks.deviceAdminSettings(), R.string.deeplink_degraded_device_admin)
         }
     }
     CleanupStepId.UNINSTALL -> {
         {
-            onUninstallRequested() // so the return is watched for the removal to finish
+            viewModel.onUninstallRequested() // so the return is watched for the removal to finish
             SettingsDeepLinks.launch(context, SettingsDeepLinks.uninstall(packageName))
         }
     }

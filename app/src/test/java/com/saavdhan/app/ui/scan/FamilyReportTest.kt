@@ -12,13 +12,14 @@ import org.junit.Test
  */
 class FamilyReportTest {
 
-    private fun report(appLines: List<String>) = buildFamilyReport(
+    private fun report(appLines: List<String>, incompleteNote: String? = null) = buildFamilyReport(
         intro = "Saavdhan checked this phone.",
         appLines = appLines,
         safeLine = "All clear.",
         foundHeader = "These apps need attention:",
         advice = "Please check on whoever uses this phone.",
-        footer = "Sent from Saavdhan."
+        footer = "Sent from Saavdhan.",
+        incompleteNote = incompleteNote
     )
 
     @Test
@@ -40,6 +41,17 @@ class FamilyReportTest {
         assertTrue(out.contains("Please check on whoever uses this phone."))
         assertTrue(out.contains("Sent from Saavdhan."))
         assertFalse(out.contains("All clear.")) // no safe line when threats exist
+    }
+
+    @Test
+    fun `a scan that could not see every app never says all clear`() {
+        val clean = report(emptyList(), incompleteNote = "Could not check every app.")
+        assertTrue(clean.contains("Could not check every app."))
+        assertFalse(clean.contains("All clear."))
+
+        val flagged = report(listOf("• X — Dangerous"), incompleteNote = "There may be more.")
+        assertTrue(flagged.contains("• X — Dangerous"))
+        assertTrue(flagged.contains("There may be more."))
     }
 
     @Test
