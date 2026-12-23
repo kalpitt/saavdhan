@@ -2,7 +2,6 @@ package com.saavdhan.app.ui.cleanup
 
 import android.app.Application
 import android.os.SystemClock
-import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -17,6 +16,8 @@ import com.saavdhan.app.domain.cleanup.CleanupStepId
 import com.saavdhan.app.domain.cleanup.StepStatus
 import com.saavdhan.app.domain.cleanup.UninstallPhase
 import com.saavdhan.app.domain.cleanup.UninstallWatch
+import com.saavdhan.app.system.deeplink.SettingsDeepLinks
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -55,17 +56,42 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
     private var wasDeviceAdmin: Boolean
         get() = savedState.get("wasDeviceAdmin") ?: false
         set(value) = savedState.set("wasDeviceAdmin", value)
-    private var initialized: Boolean
-        get() = savedState.get("initialized") ?: false
-        set(value) = savedState.set("initialized", value)
 
     // When the user last tapped Uninstall / App info (elapsedRealtime, survives process death).
     private var uninstallAttemptAt: Long?
         get() = savedState.get("uninstallAttemptAt")
         set(value) = savedState.set("uninstallAttemptAt", value)
 
-    fun start(packageName: String) {
+    /** The user passed over the airplane-mode step (survives process death). */
+    var isolationSkipped by mutableStateOf(savedState.get<Boolean>("isolationSkipped") ?: false)
+        private set
+
+    /** The user opened the admin settings and came back, and the app still holds admin power. */
+    var adminStillOn by mutableStateOf(false)
+        private set
+    private var adminTried: Boolean
+        get() = savedState.get("adminTried") ?: false
+        set(value) = savedState.set("adminTried", value)
+
+    /** Call right before opening the admin settings. */
+    fun onAdminSettingsOpened() {
+        adminTried = true
+    }
+
+    /** True if another dangerous app is on the phone too: then staying offline is still right. */
+    var otherThreatsRemain by mutableStateOf(false)
+        private set
+
+    /** Airplane mode isn't possible for everyone. Move on; the steps that matter most come next. */
+    fun skipIsolation() {
+        isolationSkipped = true
+        savedState.set("isolationSkipped", true)
+        refresh()
+    }
+
+    fun start(packageName: String, otherThreatsRemain: Boolean) {
         this.packageName = packageName
+        this.otherThreatsRemain = otherThreatsRemain
         refresh()
     }
 
@@ -86,6 +112,7 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
         uninstallAttemptAt = null
         viewModelScope.launch {
             val state = readAndLabel()
+            adminStillOn = adminTried && state.isDeviceAdmin
             if (!state.isInstalled && uninstallIsCurrent()) {
                 celebrateRemoved(state) // gone while we were away: still the user's win
             } else {
@@ -163,17 +190,23 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
 
     private suspend fun readState(): Pair<CleanupState, String> {
         val context = getApplication<Application>()
-        val assessed = AppScanner(context).assessSingle(packageName) // null once uninstalled
-        val isInstalled = assessed != null
+        val scanner = AppScanner(context)
+        val assessed = try {
+            scanner.assessSingle(packageName) // null once uninstalled
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null // unreadable right now; isInstalled below still tells us the truth
+        }
+        val isInstalled = assessed != null || scanner.isInstalled(packageName)
         val hasAccessibility = assessed?.app?.hasAccessibilityEnabled ?: false
         val isDeviceAdmin = assessed?.app?.isDeviceAdmin ?: false
         val label = assessed?.app?.label ?: appLabel
 
-        if (!initialized) {
-            hadAccessibility = hasAccessibility
-            wasDeviceAdmin = isDeviceAdmin
-            initialized = true
-        }
+        // Remember every power the app has held since cleanup began, including one it grabs halfway
+        // through: spyware does re-enable itself, and its step must then come back.
+        if (hasAccessibility) hadAccessibility = true
+        if (isDeviceAdmin) wasDeviceAdmin = true
 
         val state = CleanupState(
             isInstalled = isInstalled,
@@ -181,15 +214,10 @@ class CleanupViewModel(application: Application, private val savedState: SavedSt
             hasAccessibility = hasAccessibility,
             wasDeviceAdmin = wasDeviceAdmin,
             isDeviceAdmin = isDeviceAdmin,
-            isIsolated = isAirplaneModeOn()
+            isIsolated = SettingsDeepLinks.isAirplaneModeOn(context),
+            isolationSkipped = isolationSkipped,
+            otherThreatsRemain = otherThreatsRemain
         )
         return state to label
     }
-
-    private fun isAirplaneModeOn(): Boolean =
-        Settings.Global.getInt(
-            getApplication<Application>().contentResolver,
-            Settings.Global.AIRPLANE_MODE_ON,
-            0
-        ) != 0
 }

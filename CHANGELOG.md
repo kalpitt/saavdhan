@@ -5,6 +5,46 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the pro
 [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+Opening Saavdhan now answers one question, "is my phone okay?", and shows the one next step.
+
+### Added
+- **"Did you lose money?" page**, one tap from Home: call 1930, call your bank, what not to do.
+- **Welcome page** that explains what the app does and asks for alerts at the moment it makes sense.
+- **"I know this app"** for apps marked "Worth checking". Never offered for dangerous apps, and it
+  ends by itself if the app changes ([ADR-0015](docs/decisions/0015-user-trust-for-mild-apps.md)).
+- **A warning when Saavdhan can't protect you**: alerts are off, or the phone stops the background check.
+- **Test alert** button in Settings, plus the app version for support calls.
+- Cleanup: skip the airplane-mode step, a reminder to turn it off again, and a note if another
+  dangerous app is still there.
+- **Always-on protection.** A new app is checked the moment it is installed. Android requires a
+  permanent notification for this. It is silent, and hiding it does not hide threat alerts
+  ([ADR-0016](docs/decisions/0016-always-on-protection.md)).
+- Faster warnings: a check starts when an app gets Accessibility or notification access.
+- Icon that fits every launcher shape and follows the themed-icon colours on Android 13+.
+
+### Changed
+- Home checks the phone by itself. There is no Scan button to find first.
+- App page: one main action. The do-it-yourself steps are closed until asked for.
+- Cleanup: Safe Mode and factory reset stay out of sight until they are needed.
+- Tapping a warning opens the dangerous app's page.
+
+- After an independent UX review: each Settings step says what to tap on the next screen, emergency
+  help is on the app page and in cleanup too, and orange warnings are easier to read.
+- Plainer names in English and Hindi: "Start removing this app" and "Cut off the internet" replace
+  "Start guided cleanup" and "Isolate the phone".
+
+### Fixed
+- Cleanup said "one last thing" while another dangerous app was still on the phone.
+- The family message said "no dangerous apps" even when the phone had hidden some apps from the check.
+- **A scam app installed by another scam app looked safe.** Unknown installers now count as sideloaded.
+- **A sideloaded app reading SMS never triggered an alert.** It now counts as "Dangerous" (new
+  signal `SMS_ACCESS_SIDELOADED`).
+- Disguised names (look-alike letters, invisible characters) and Hindi names are now recognised.
+- A partial check could show a green "all clear".
+- A scam app removed and quickly installed again got no second warning.
+- A warning that couldn't be shown was lost. It is now tried again.
+- Notifications and the on-screen helper ignored the chosen language.
+- Buttons could cut off long text at the largest font size; Settings didn't scroll.
 
 ## [0.7.0] — 2026-09-25
 The Uninstall button works again, and guided cleanup now shows live progress while the

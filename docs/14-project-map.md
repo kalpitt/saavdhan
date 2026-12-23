@@ -8,14 +8,18 @@ app/src/main/java/com/saavdhan/app/
 │  ├─ model/        ScannedApp, Risk (levels + signals)
 │  ├─ risk/         RiskEngine — deterministic, explainable scoring
 │  ├─ allowlist/    KnownApps — trusted packages + impersonation denylist
+│  ├─ protection/   ProtectionHealth — is anything stopping warnings from arriving?
+│  ├─ trust/        TrustPolicy — rules for "I know this app"
 │  └─ cleanup/      CleanupEngine + CleanupModels — Phase 2 reactive checklist
 ├─ data/scanner/    AppScanner — reads live device state via PackageManager etc.
+├─ data/trust/      UserTrustStore — remembers "I know this app" on the phone
 ├─ system/          Android-facing services
 │  ├─ deeplink/     SettingsDeepLinks — intent builders for every fix screen
 │  ├─ overlay/      OverlayCoachService — floating step-by-step coach
-│  └─ watchdog/     WorkManager job that alerts on newly-installed dangerous apps
+│  └─ watchdog/     GuardService (always on) + jobs that alert on new or changed dangerous apps
 ├─ i18n/            LocaleManager — per-app Hindi/English
-├─ ui/              Jetpack Compose screens (onboarding, scan, detail, settings, cleanup)
+├─ ui/              Jetpack Compose screens (onboarding, scan, detail, cleanup, help, settings)
+├─ SaavdhanApplication.kt  checks a new install at once while the app is alive
 └─ MainActivity.kt  single Activity + Navigation Compose (routes)
 
 app/src/test/...    unit tests (RiskEngineTest, CleanupEngineTest, KnownAppsTest, …)

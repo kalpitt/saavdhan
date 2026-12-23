@@ -5,7 +5,7 @@ Saavdhan (सावधान, "be alert") finds these apps, explains the danger 
 HOW IT WORKS
 * Scan — checks every installed app for the warning signs of scam spyware: Accessibility abuse, Device-Admin abuse, SMS access, sideloading, hidden icons, fake system names.
 * Explain — every verdict lists its reasons in plain words. No black-box AI.
-* Guide — a step-by-step cleanup checklist (isolate the phone → strip the app's powers → uninstall → secure your accounts) that ticks itself off as you complete each step.
+* Guide — a step-by-step cleanup checklist (cut off the internet → strip the app's powers → uninstall → secure your accounts) that ticks itself off as you complete each step.
 * Watch — a background watchdog warns you when a new or changed app looks dangerous.
 
 PROMISES THAT NEVER CHANGE

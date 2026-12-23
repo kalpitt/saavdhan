@@ -1,10 +1,23 @@
 package com.saavdhan.app.domain.allowlist
 
+import java.text.Normalizer
+
 /**
  * Reference lists used to (a) recognise apps we trust and (b) spot apps faking a trusted name.
  * Kept as plain data so both the scanner and our tests can use it.
  */
 object KnownApps {
+
+    // Declared first: the lists below are normalized with these while the object is being built.
+
+    /** Cyrillic and Greek letters that look identical to Latin ones: "Ѕуstеm" reads as "System". */
+    private val LOOKALIKES: Map<Char, Char> =
+        ("авеорсухкмтніјѕ" + "αορνικτυχ").zip("abeopcyxkmthijs" + "aopviktux").toMap()
+
+    // Invisible characters slipped inside a word to break an exact match. Accents and the Hindi
+    // nukta dot are dropped too, so "फ़ोन" and "फोन" are the same word.
+    private val INVISIBLE_OR_ACCENT = Regex("[\\p{Cf}\\u0300-\\u036F\\u093C]")
+    private val SEPARATORS = Regex("[^a-z0-9\\u0900-\\u0963\\u0966-\\u097F]+")
 
     /**
      * Names that scam apps love to wear as a disguise, mapped to the REAL package that is allowed
@@ -51,8 +64,15 @@ object KnownApps {
         "android system webview" to "com.google.android.webview",
         "system webview" to "com.google.android.webview",
         "settings" to "com.android.settings",
-        "chrome" to "com.android.chrome"
-    )
+        "chrome" to "com.android.chrome",
+        // The same "update / system" disguises written in Hindi.
+        "सिस्टम अपडेट" to null,
+        "फोन अपडेट" to null,
+        "मोबाइल अपडेट" to null,
+        "एंड्रॉइड अपडेट" to null,
+        "सॉफ्टवेयर अपडेट" to null,
+        "सिक्योरिटी अपडेट" to null
+    ).mapKeys { normalize(it.key) }
 
     /**
      * Scam-lure phrases the 2026 India campaigns use as app names — "Wedding Invitation",
@@ -101,8 +121,21 @@ object KnownApps {
         "customer support",
         // Tax-refund lures
         "income tax refund",
-        "tax refund"
-    )
+        "tax refund",
+        // The same lures written in Hindi
+        "शादी का कार्ड",
+        "शादी कार्ड",
+        "शादी का निमंत्रण",
+        "विवाह निमंत्रण",
+        "विवाह का निमंत्रण",
+        "चालान",
+        "बिजली बिल",
+        "बिजली का बिल",
+        "केवाईसी अपडेट",
+        "पीएम किसान",
+        "किसान योजना",
+        "इंडिया पोस्ट"
+    ).mapTo(mutableSetOf()) { normalize(it) }
 
     /**
      * Returns true if [label], once [normalize]d, contains any known scam-lure phrase.
@@ -225,10 +258,17 @@ object KnownApps {
     }
 
     /**
-     * Lower-case, then collapse every run of non-alphanumeric characters (spaces, punctuation,
-     * emoji, separators) into a single space and trim. "  System‑Update! ⬇️ " -> "system update".
-     * Non-Latin labels reduce to "" and simply won't match any (English) impersonation key.
+     * Reduce a label to its plain letters so disguises collapse to one form: lower-case, undo
+     * fancy/lookalike letters, drop invisible characters, then turn every run of other characters
+     * (spaces, punctuation, emoji) into a single space. "  System‑Update! ⬇️ " -> "system update".
+     * Keeps Latin and Hindi letters; other scripts reduce to "" and simply won't match.
      */
     private fun normalize(label: String): String =
-        label.lowercase().replace(Regex("[^a-z0-9]+"), " ").trim()
+        Normalizer.normalize(label, Normalizer.Form.NFKD)
+            .lowercase()
+            .replace(INVISIBLE_OR_ACCENT, "")
+            .map { LOOKALIKES[it] ?: it }
+            .joinToString("")
+            .replace(SEPARATORS, " ")
+            .trim()
 }

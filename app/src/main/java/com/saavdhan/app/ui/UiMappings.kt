@@ -5,12 +5,14 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.saavdhan.app.R
+import com.saavdhan.app.domain.model.RiskAssessment
 import com.saavdhan.app.domain.model.RiskLevel
 import com.saavdhan.app.domain.model.RiskSignal
 import com.saavdhan.app.ui.theme.RiskCriticalDark
 import com.saavdhan.app.ui.theme.RiskCriticalLight
 import com.saavdhan.app.ui.theme.RiskHighDark
 import com.saavdhan.app.ui.theme.RiskHighLight
+import com.saavdhan.app.ui.theme.RiskHighTextLight
 import com.saavdhan.app.ui.theme.RiskLowDark
 import com.saavdhan.app.ui.theme.RiskLowLight
 import com.saavdhan.app.ui.theme.RiskSuspiciousDark
@@ -39,7 +41,7 @@ fun RiskLevel.onColorForTheme(isDark: Boolean): Color {
         return Color(0xFF212121)
     }
     return when (this) {
-        RiskLevel.SUSPICIOUS -> Color(0xFF212121)
+        RiskLevel.SUSPICIOUS, RiskLevel.HIGH -> Color(0xFF212121)
         else -> Color.White
     }
 }
@@ -47,15 +49,24 @@ fun RiskLevel.onColorForTheme(isDark: Boolean): Color {
 @Composable
 fun RiskLevel.color(): Color = colorForTheme(isSystemInDarkTheme())
 
-/** Text colour that stays readable on top of [color] — amber needs dark text (WCAG contrast). */
+/** The level's colour for words on a pale card. The orange of [color] is too light to read there. */
+@Composable
+fun RiskLevel.textColor(): Color =
+    if (this == RiskLevel.HIGH && !isSystemInDarkTheme()) RiskHighTextLight else color()
+
+/** Text colour that stays readable on top of [color] — amber and orange need dark text (WCAG contrast). */
 @Composable
 fun RiskLevel.onColor(): Color = onColorForTheme(isSystemInDarkTheme())
 
-/** The "what this app could do" explanation paragraph, tuned to the overall level. */
+/**
+ * The "what this app could do" paragraph. A dangerous app that hasn't been given any power yet gets
+ * its own text: claiming it can already read OTPs would be untrue, and would hide the good news
+ * that there is still time.
+ */
 @StringRes
-fun RiskLevel.explanationRes(): Int = when (this) {
-    RiskLevel.CRITICAL -> R.string.detail_what_critical
-    RiskLevel.HIGH -> R.string.detail_what_high
+fun RiskAssessment.explanationRes(): Int = when (level) {
+    RiskLevel.CRITICAL -> if (hasActivePowers) R.string.detail_what_critical else R.string.detail_what_not_yet
+    RiskLevel.HIGH -> if (hasActivePowers) R.string.detail_what_high else R.string.detail_what_not_yet
     RiskLevel.SUSPICIOUS -> R.string.detail_what_suspicious
     RiskLevel.LOW -> R.string.detail_what_low
 }
@@ -65,6 +76,7 @@ fun RiskSignal.labelRes(): Int = when (this) {
     RiskSignal.ACCESSIBILITY -> R.string.signal_accessibility
     RiskSignal.DEVICE_ADMIN -> R.string.signal_device_admin
     RiskSignal.SMS_ACCESS -> R.string.signal_sms
+    RiskSignal.SMS_ACCESS_SIDELOADED -> R.string.signal_sms
     RiskSignal.SMS_REQUESTED -> R.string.signal_sms_requested
     RiskSignal.NOTIFICATION_LISTENER -> R.string.signal_notification_listener
     RiskSignal.SIDELOADED -> R.string.signal_sideloaded

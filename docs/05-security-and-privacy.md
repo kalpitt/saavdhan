@@ -24,6 +24,8 @@ grep -i "android.permission.INTERNET" app/build/intermediates/merged_manifests/d
 | List of installed apps + their permissions | To detect danger | Held in memory during a scan only |
 | The user's language choice | To show Hindi/English | One local key in SharedPreferences |
 | Scan results | To show on screen | In memory; gone when the app closes |
+| Which apps were installed last time, and how risky each was | So the watchdog can spot what changed | One local file on the phone |
+| Apps the user marked "I know this app" | To stop repeating a false alarm | One local file on the phone |
 
 It collects **no** personal data, **no** identifiers, and writes **no** logs off-device. There is
 nowhere for data to go — there's no network.
@@ -36,6 +38,8 @@ nowhere for data to go — there's no network.
 | `SYSTEM_ALERT_WINDOW` *(Phase 1, overlay coach)* | Float step-by-step help over Settings | Requested only when first needed |
 | `POST_NOTIFICATIONS` *(Phase 1, watchdog)* | Alert on a dangerous new install | Android 13+ runtime prompt |
 | `REQUEST_DELETE_PACKAGES` | Open Android's own "Uninstall this app?" dialog from the Uninstall button | Install-time, no prompt; the user still confirms every removal. Without it Android 9+ silently ignores the button |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Always-on protection: check a new app the moment it is installed | Install-time, no prompt; shows a permanent notification; [ADR-0016](decisions/0016-always-on-protection.md) |
+| `RECEIVE_BOOT_COMPLETED` | Bring the protection back after a restart | Install-time, no prompt |
 
 Permissions we will **never** request: `INTERNET`, location, contacts, microphone, camera, SMS
 contents. We *read which apps hold* SMS access; we never read message contents ourselves.

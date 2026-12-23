@@ -1,6 +1,7 @@
 package com.saavdhan.app.system.overlay
 
 import android.app.Service
+import android.content.Context
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
@@ -14,6 +15,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.saavdhan.app.R
+import com.saavdhan.app.i18n.LocaleManager
 
 /**
  * Draws a small banner on top of whatever is on screen (e.g. the system Settings list), showing the
@@ -26,6 +28,11 @@ class OverlayCoachService : Service() {
     private var overlayView: View? = null
     private val handler = Handler(Looper.getMainLooper())
     private val timeoutRunnable = Runnable { stopSelf() }
+
+    // A service does not inherit the language picked in the app, so apply it here too.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleManager.wrap(newBase))
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 

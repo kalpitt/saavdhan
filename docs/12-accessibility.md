@@ -12,7 +12,7 @@ the edge case.
 | Check | Result |
 |---|---|
 | Android lint accessibility rules (missing content descriptions, etc.) | ✅ 0 issues |
-| Touch targets | ✅ All buttons 52–56dp tall and full-width; icon buttons are the 48dp Material default; result cards are full-width rows |
+| Touch targets | ✅ All buttons at least 52–56dp tall and full-width, and they grow with the text (heights were fixed until December 2026, which could clip long Hindi labels at the largest font); icon buttons are the 48dp Material default; result cards are full-width rows |
 | Font scaling at 1.5× | ✅ Verified on emulator: all screens reflow, nothing clips or overlaps (the layouts scroll and avoid fixed heights on text) |
 | Dark theme | ✅ Verified on emulator: risk-tinted banners, hero card, and warning icons stay legible |
 | Decorative icons | ✅ All decorative icons (warning triangles, check circle) set `contentDescription = null` so TalkBack skips them and reads the adjacent text; functional icons (back, settings) have proper labels |
@@ -27,7 +27,8 @@ the edge case.
 | "Very dangerous" chip — white on `#C62828` | 5.6:1 | ✅ Pass |
 | "Looks okay" chip — white on `#2E7D32` | 5.1:1 | ✅ Pass |
 | "Worth checking" chip — ~~white~~ on `#F9A825` | ~~1.97:1 ❌~~ → **fixed 2026-06-13**: now dark text (`#212121`), ≈9:1 | ✅ Pass |
-| "Dangerous" chip — white on `#EF6C00` | 3.1:1 | ⚠️ Passes only as *large text* (the chip is 18sp semibold, which qualifies). If we ever shrink the chip font, darken the orange instead. |
+| "Dangerous" chip — `#212121` on `#EF6C00` | 5.2:1 | ✅ |
+| "Dangerous" verdict text — `#B34700` on its pale card | 4.6:1 | ✅ |
 
 ## Human checklist (needs a real phone + judgment)
 

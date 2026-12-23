@@ -5,7 +5,7 @@ This is the logic that decides whether an app is dangerous. It lives in
 (`app/src/test/.../RiskEngineTest.kt`). No machine learning, no cloud — every verdict can be
 explained to the user in plain words. See [ADR-0009](decisions/0009-deterministic-rule-engine.md).
 
-## The thirteen signals
+## The fourteen signals
 
 Each signal is one fact we can read about an app using public Android APIs (no root). Each maps
 directly to a documented SpyNote/SpyMax behaviour (sources at the bottom). Every signal carries a
@@ -23,7 +23,8 @@ directly to a documented SpyNote/SpyMax behaviour (sources at the bottom). Every
 | `LURE_LABEL` | 30 | Sideloaded app *named* like a scam bait file | A real wedding invitation, bill, challan, or parcel notice is a **document, never an app** — the 2026 India campaigns ("Wedding Invitation", "Mahavitaran Bill Update", "E-Challan") wear the document's name as the disguise | `KnownApps.isLureLabel()` — normalized-label containment of a curated phrase list, sideloaded apps only |
 | `INSTALL_PACKAGES_REQUESTED` | 25 | Sideloaded app asks for the power to install *other* apps | The two-stage **dropper** tell: a harmless-looking first app sneaks in the real spyware (SpyMax wedding dropper; SecuriDropper-class loaders that dodge Android 13+ Restricted Settings) | `REQUEST_INSTALL_PACKAGES` in `requestedPermissions`, sideloaded apps only |
 | `NOTIFICATION_LISTENER` | 20 | App can read all posted notifications | Can read OTP codes delivered as notifications, bypassing SMS permission entirely | `NotificationListenerService` binding check |
-| `SIDELOADED` | 20 | Installed from outside an app store | Exactly how scam APKs spread (WhatsApp/phishing) | `getInstallSourceInfo()` (API 30+) |
+| `SIDELOADED` | 20 | Installed from outside an app store | Exactly how scam APKs spread (WhatsApp/phishing) | `getInstallSourceInfo()` (API 30+), judged by `InstallerClassifier`. An **unknown** installer that isn't part of the phone counts as sideloaded, because in a two-stage attack the "installer" is itself a scam app |
+| `SMS_ACCESS_SIDELOADED` | 30 | Sideloaded app that can already read SMS | OTP theft needs nothing more than this. Replaces `SMS_ACCESS` for sideloaded apps, so a sideloaded SMS reader scores 50 (HIGH) by itself | same as `SMS_ACCESS`, plus the install source |
 | `SMS_ACCESS` | 10 | App can read/receive SMS (and it's granted) | Steals bank **OTP / 2FA** codes | `PackageInfo.requestedPermissions` + granted flags |
 | `SMS_REQUESTED` | 10 | Sideloaded app *asks* for SMS access, not yet granted | An early-stage warning before the permission is even accepted | requested-but-not-granted permission flag |
 | `ACCESSIBILITY_DECLARED` | 15 | Sideloaded app's manifest **declares** an Accessibility Service that isn't switched on yet | The RAT was *built* to take over the screen — this catches it **before** the victim is talked into tapping "Allow" (once enabled, `ACCESSIBILITY` takes over; never both at once, mirroring the `SMS_REQUESTED` pattern) | a `BIND_ACCESSIBILITY_SERVICE` service in `PackageInfo.services`, sideloaded apps only |
@@ -78,10 +79,18 @@ A non-technical user must **not** be terrified about their own legitimate apps. 
 The copy for `SUSPICIOUS` deliberately says *"this may be perfectly fine if it's something you
 installed on purpose — like a password manager or a screen reader."*
 
+6. **"I know this app" (user trust).** For the mild "Worth checking" level only, the user can say
+   they know the app. That ends by itself if the app gains a new warning sign or its signing key
+   changes, and it is never offered for dangerous apps
+   ([ADR-0015](decisions/0015-user-trust-for-mild-apps.md)).
+
+**Name matching** first undoes common disguises: invisible characters, accents, and Cyrillic or
+Greek letters that look Latin. It also knows Hindi names, such as "सिस्टम अपडेट" and "शादी का कार्ड".
+
 ## Limits & honest caveats
 
 - These are **heuristics**, not proof. We say "looks risky," never "this is a virus."
-- A brand-new, never-seen malware that avoids all ten signals could be missed. The signals target
+- A brand-new, never-seen malware that avoids all fourteen signals could be missed. The signals target
   the *behavioural* fingerprint these RATs need to steal money, which is hard for them to avoid.
 - The impersonation list is small and hand-maintained; it ships in-app and grows with app updates
   (we never fetch rules online — [ADR-0001](decisions/0001-fully-offline-no-internet.md)).

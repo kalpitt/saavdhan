@@ -60,6 +60,24 @@ object SettingsDeepLinks {
         Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
+    /**
+     * Opens the phone's dialler with [number] filled in; the user presses call. Needs no permission.
+     * On a device that can't call, says to dial [number] from another phone.
+     */
+    fun dial(context: Context, number: String) {
+        try {
+            context.startActivity(
+                Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (e: Exception) {
+            Toast.makeText(context, context.getString(R.string.help_dial_failed), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** True while Airplane mode is on: calls won't go through. */
+    fun isAirplaneModeOn(context: Context): Boolean =
+        Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) != 0
+
     /** Opens the main system Settings. There is no reliable factory-reset deep link, so we guide. */
     fun mainSettings(): Intent =
         Intent(Settings.ACTION_SETTINGS)

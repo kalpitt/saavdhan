@@ -14,6 +14,7 @@ import java.util.Locale
 object LocaleManager {
     private const val PREFS = "saavdhan_prefs"
     private const val KEY_LANG = "language"
+    private const val KEY_WELCOMED = "welcomed"
 
     const val ENGLISH = "en"
     const val HINDI = "hi"
@@ -26,6 +27,13 @@ object LocaleManager {
 
     /** True once the user has picked a language on the onboarding screen. */
     fun hasChosen(context: Context): Boolean = getLanguage(context) != null
+
+    /** True once the user has been past the one-time welcome page. */
+    fun wasWelcomed(context: Context): Boolean = prefs(context).getBoolean(KEY_WELCOMED, false)
+
+    fun setWelcomed(context: Context) {
+        prefs(context).edit().putBoolean(KEY_WELCOMED, true).apply()
+    }
 
     /** Save the user's language choice. */
     fun setLanguage(context: Context, language: String) {

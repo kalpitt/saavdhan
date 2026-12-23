@@ -32,7 +32,17 @@
     -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <!--
+      Always-on protection (docs/decisions/0016): keep running so a scam app is caught the moment it
+      is installed, and come back after a reboot. Normal install-time permissions: no prompt,
+      nothing to do with the network.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
+        android:name=".SaavdhanApplication"
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
@@ -42,6 +52,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Saavdhan">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -49,14 +60,39 @@
             </intent-filter>
         </activity>
 
-        <!-- The new-app watchdog runs via WorkManager (see system/watchdog/), not a manifest
-             receiver: Android 8+ blocks background manifest receivers from getting PACKAGE_ADDED. -->
+        <!-- The watchdog runs via WorkManager (see system/watchdog/), not a manifest receiver:
+             Android 8+ blocks background manifest receivers from getting PACKAGE_ADDED.
+             SaavdhanApplication listens for new installs, and this service keeps it alive. The
+             property is the reason Google Play reads for a "special use" service. -->
+        <service
+            android:name=".system.watchdog.GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="On-device security: warns the user at once when a newly installed app shows the signs of banking-scam spyware. Needs to keep running to receive app-install events. Fully offline." />
+        </service>
+        <receiver
+            android:name=".system.watchdog.GuardRestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <!-- The floating "overlay coach" that guides the user on the Settings screen. -->
         <service
             android:name=".system.overlay.OverlayCoachService"
             android:exported="false" />
 
+
+        <!-- Woken by Android when an app gains Accessibility or notification access. The permission
+             means only Android itself can start it. -->
+        <service
+            android:name=".system.watchdog.SettingsTriggerJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

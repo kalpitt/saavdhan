@@ -16,6 +16,8 @@ class UiMappingsTest {
 
         // Explicitly test SUSPICIOUS contrast in light mode
         assertEquals(Color(0xFF212121), RiskLevel.SUSPICIOUS.onColorForTheme(isDark = false))
+        // White on this orange is only 3.1:1
+        assertEquals(Color(0xFF212121), RiskLevel.HIGH.onColorForTheme(isDark = false))
     }
 
     @Test

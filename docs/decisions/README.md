@@ -28,6 +28,8 @@ An ADR is a short note capturing **one** important decision and **why** we made 
 | [0012](0012-explanation-ranked-by-engine-weight.md) | Detail-screen explanation ranked by the engine's own weights | Accepted |
 | [0013](0013-resilient-package-fetch.md) | Resilient package fetch (survive the Binder limit on cheap phones) | Accepted |
 | [0014](0014-offline-share-to-family.md) | "Send to family" uses the OS share sheet, not a network | Accepted |
+| [0015](0015-user-trust-for-mild-apps.md) | "I know this app" is allowed for mild findings only | Accepted |
+| [0016](0016-always-on-protection.md) | Always-on protection with a permanent notification | Accepted |
 
 ## Statuses
 **Proposed** → under discussion · **Accepted** → in effect · **Superseded** → replaced by a newer ADR.

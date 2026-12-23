@@ -103,11 +103,48 @@ class WatchdogPolicyTest {
         )
     }
 
+    // --- what gets remembered ------------------------------------------------------------------
+
+    @Test
+    fun `a warning that could not be shown is tried again next time`() {
+        val known = mapOf("com.calm" to RiskLevel.LOW)
+        val current = mapOf("com.calm" to RiskLevel.HIGH, "com.fresh" to RiskLevel.CRITICAL)
+        val next = WatchdogPolicy.nextSnapshot(known, current, undelivered = setOf("com.calm", "com.fresh"))
+        assertEquals(WatchdogPolicy.assessChanges(known, current), WatchdogPolicy.assessChanges(next, current))
+    }
+
+    @Test
+    fun `a warning that was shown is not repeated`() {
+        val current = mapOf("com.fresh" to RiskLevel.CRITICAL)
+        val next = WatchdogPolicy.nextSnapshot(emptyMap(), current)
+        assertTrue(WatchdogPolicy.assessChanges(next, current).isEmpty())
+    }
+
+    @Test
+    fun `apps hidden from a partial scan are remembered, so they are not called new later`() {
+        val known = mapOf("com.a" to RiskLevel.HIGH, "com.b" to null)
+        val next = WatchdogPolicy.nextSnapshot(known, emptyMap(), partial = true)
+        assertEquals(known, next)
+        assertTrue(WatchdogPolicy.assessChanges(next, mapOf("com.a" to RiskLevel.HIGH)).isEmpty())
+    }
+
+    @Test
+    fun `apps missing from a full scan are forgotten, so a reinstall warns again`() {
+        val next = WatchdogPolicy.nextSnapshot(mapOf("com.a" to RiskLevel.HIGH), emptyMap())
+        assertTrue(next.isEmpty())
+    }
+
     // --- snapshot codec ------------------------------------------------------------------------
 
     @Test
     fun `encode then decode round-trips levels`() {
         val levels = mapOf("com.a" to RiskLevel.LOW, "com.b" to RiskLevel.CRITICAL)
+        assertEquals(levels, WatchdogPolicy.decode(WatchdogPolicy.encode(levels)))
+    }
+
+    @Test
+    fun `an unknown level survives the round trip`() {
+        val levels = mapOf("com.a" to null)
         assertEquals(levels, WatchdogPolicy.decode(WatchdogPolicy.encode(levels)))
     }
 

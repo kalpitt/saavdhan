@@ -3,16 +3,12 @@
     <string name="app_name">सावधान</string>
 
     <!-- Language onboarding -->
-    <string name="choose_language">अपनी भाषा चुनें</string>
-    <string name="choose_language_sub">आप इसे बाद में सेटिंग में बदल सकते हैं।</string>
+    <string name="choose_language">Choose your language\nअपनी भाषा चुनें</string>
+    <string name="choose_language_sub">You can change this later in Settings.\nआप इसे बाद में सेटिंग में बदल सकते हैं।</string>
     <string name="lang_english">English</string>
     <string name="lang_hindi">हिन्दी</string>
 
     <!-- Scan home -->
-    <string name="home_subtitle">खतरनाक ऐप्स के लिए अपना फ़ोन जाँचें</string>
-    <string name="home_offline_note">🛡️ पूरी तरह ऑफ़लाइन काम करता है — आपके फ़ोन से कुछ भी बाहर नहीं जाता।</string>
-    <string name="detail_not_found">यह ऐप अब स्कैन परिणामों में नहीं है। वापस जाकर दोबारा स्कैन करें।</string>
-    <string name="scan_button">मेरा फ़ोन स्कैन करें</string>
     <string name="scanning">स्कैन हो रहा है…</string>
     <string name="scan_again">फिर से स्कैन करें</string>
     <string name="scan_slow_note">कई ऐप्स की जाँच हो रही है — इसमें थोड़ा समय लग सकता है। सब ठीक है।</string>
@@ -34,6 +30,8 @@
     <string name="share_subject">सावधान फ़ोन जाँच</string>
     <string name="share_intro">सावधान ने इस फ़ोन को स्कैम ऐप्स के लिए जाँचा।</string>
     <string name="share_safe">अच्छी खबर — कोई खतरनाक ऐप नहीं मिला।</string>
+    <string name="share_partial">कोई खतरनाक ऐप नहीं मिला, लेकिन इस फ़ोन ने सावधान को सभी ऐप्स जाँचने नहीं दिए। जब हो सके, कृपया खुद भी देख लें।</string>
+    <string name="share_partial_note">इस फ़ोन ने सावधान को सभी ऐप्स जाँचने नहीं दिए, इसलिए और भी हो सकते हैं।</string>
     <string name="share_found_header">इन ऐप्स पर ध्यान देने की ज़रूरत है:</string>
     <string name="share_app_line">• %1$s — %2$s</string>
     <string name="share_advice">कृपया इस फ़ोन का इस्तेमाल करने वाले का हाल लें, और इन्हें हटाने में मदद करें।</string>
@@ -46,8 +44,8 @@
     <string name="risk_low">ठीक लगता है</string>
 
     <!-- Danger signals (plain language) -->
-    <string name="signal_accessibility">आपकी स्क्रीन देख सकता है और आपकी जगह टैप कर सकता है (Accessibility)</string>
-    <string name="signal_device_admin">हटाने से रोकने वाली एडमिन शक्ति रखता है (Device Admin)</string>
+    <string name="signal_accessibility">आपकी स्क्रीन देख सकता है और आपकी जगह टैप कर सकता है (Accessibility, सुलभता)</string>
+    <string name="signal_device_admin">हटाने से रोकने वाला एडमिन अधिकार रखता है (Device Admin)</string>
     <string name="signal_sms">आपके मैसेज पढ़ सकता है, बैंक OTP सहित</string>
     <string name="signal_sms_requested">आपके मैसेज पढ़ने की अनुमति माँगता है</string>
     <string name="signal_notification_listener">आपकी सभी सूचनाएँ पढ़ सकता है (बैंक OTP संदेश भी)</string>
@@ -58,15 +56,15 @@
     <string name="signal_new_install">बहुत हाल ही में इंस्टॉल किया गया (24 घंटे से कम समय पहले)</string>
     <string name="signal_lure_label">नाम स्कैम वाली फ़ाइल जैसा है (असली शादी का निमंत्रण, बिल या चालान दस्तावेज़ होता है, ऐप कभी नहीं)</string>
     <string name="signal_install_packages">दूसरे ऐप इंस्टॉल करने की ताक़त माँगता है (स्कैम फ़ाइलें इसी से चुपके से दूसरा छिपा ऐप डालती हैं)</string>
-    <string name="signal_accessibility_declared">आपकी स्क्रीन पर कब्ज़ा करने के लिए बनाया गया है (Accessibility) — बस अभी चालू नहीं हुआ है</string>
+    <string name="signal_accessibility_declared">आपकी स्क्रीन पर कब्ज़ा करने के लिए बनाया गया है (Accessibility, सुलभता) — बस अभी चालू नहीं हुआ है</string>
 
     <!-- App detail -->
     <string name="detail_why_title">यह जोखिम भरा क्यों लगता है</string>
     <string name="detail_also_noticed">यह भी देखा गया</string>
     <string name="detail_what_title">यह ऐप क्या कर सकता है</string>
-    <string name="detail_what_critical">इस ऐप के पास ठीक वही शक्तियाँ हैं जो बैंक-स्कैम स्पाईवेयर इस्तेमाल करता है: यह आपकी स्क्रीन देख सकता है, आपके OTP पढ़ सकता है, और आपको इसे हटाने से रोक सकता है। अगर आपने इसे जानबूझकर इंस्टॉल नहीं किया है, तो इसे खतरनाक मानें और हटा दें।</string>
+    <string name="detail_what_critical">इस ऐप के पास वैसी शक्तियाँ हैं जो बैंक-स्कैम स्पाईवेयर इस्तेमाल करता है। ऐसे ऐप्स आपकी स्क्रीन देख सकते हैं, आपके OTP पढ़ सकते हैं, और खुद को हटाने से रोक सकते हैं। अगर आपने इसे जानबूझकर इंस्टॉल नहीं किया है, तो इसे खतरनाक मानें और हटा दें।</string>
     <string name="detail_what_high">इस ऐप के पास ताकतवर अनुमतियाँ हैं जिनका स्कैम ऐप्स अक्सर दुरुपयोग करते हैं। अगर आप इसे साफ़ तौर पर नहीं पहचानते और इस पर भरोसा नहीं करते, तो इसे हटा दें।</string>
-    <string name="detail_what_suspicious">इस ऐप में एक चेतावनी संकेत है। अगर यह कुछ ऐसा है जो आपने जानबूझकर इंस्टॉल किया है — जैसे पासवर्ड मैनेजर या स्क्रीन रीडर — तो यह बिलकुल ठीक हो सकता है। पक्का करें कि आप इसे पहचानते हैं।</string>
+    <string name="detail_what_suspicious">इस ऐप में कुछ चेतावनी संकेत हैं। अगर यह कुछ ऐसा है जो आपने जानबूझकर इंस्टॉल किया है — जैसे पासवर्ड मैनेजर या स्क्रीन रीडर — तो यह बिलकुल ठीक हो सकता है। पक्का करें कि आप इसे पहचानते हैं।</string>
     <string name="detail_what_low">इस ऐप के लिए हमें कोई मजबूत चेतावनी संकेत नहीं मिला।</string>
     <string name="detail_allowlisted_note">यह एक बिल्ट-इन या जाना-पहचाना ऐप है। हम इसे सिर्फ़ इसलिए दिखाते हैं ताकि आपको पूरी तस्वीर दिखे।</string>
 
@@ -81,11 +79,11 @@
     <!-- Actions (deep links) -->
     <string name="action_app_info">इस ऐप की सेटिंग खोलें</string>
     <string name="action_uninstall">इस ऐप को हटाएँ</string>
-    <string name="action_accessibility">इसकी Accessibility बंद करें</string>
-    <string name="action_device_admin">इसकी एडमिन शक्ति हटाएँ</string>
+    <string name="action_accessibility">Accessibility (सुलभता) सेटिंग खोलें</string>
+    <string name="action_device_admin">एडमिन सेटिंग खोलें</string>
     <string name="action_app_info_hint">यहाँ से आप Force Stop कर सकते हैं, अनुमतियाँ बदल सकते हैं, या हटा सकते हैं।</string>
-    <string name="action_accessibility_hint">खुलने वाली सूची में, इस ऐप को ढूँढें और इसे बंद (OFF) करें।</string>
-    <string name="action_device_admin_hint">सूची में इस ऐप को ढूँढें और Deactivate पर टैप करें, फिर वापस आएँ।</string>
+    <string name="action_accessibility_hint">खुलने वाली सूची में इस ऐप पर टैप करें और इसे बंद (OFF) करें। यह \"डाउनलोड किए गए ऐप\" (Downloaded apps या Installed apps) में हो सकता है। फिर यहाँ वापस आएँ।</string>
+    <string name="action_device_admin_hint">खुलने वाली सूची में इस ऐप पर टैप करें, फिर Deactivate दबाएँ। फिर यहाँ वापस आएँ।</string>
 
     <!-- Settings -->
     <string name="settings_title">सेटिंग</string>
@@ -120,23 +118,24 @@
     <string name="enable_helper_hint">सेटिंग स्क्रीन के ऊपर कदम-दर-कदम मदद दिखाता है। एक बार \"अन्य ऐप्स के ऊपर दिखाने\" की अनुमति माँगता है।</string>
 
     <!-- Guided cleanup (Phase 2) -->
-    <string name="start_cleanup">निर्देशित सफ़ाई शुरू करें</string>
-    <string name="cleanup_title">निर्देशित सफ़ाई</string>
+    <string name="start_cleanup">ऐप हटाना शुरू करें</string>
+    <string name="cleanup_title">ऐप हटाएँ</string>
     <string name="cleanup_recheck">फिर से जाँचें</string>
     <string name="status_done">हो गया</string>
+    <string name="status_skipped">छोड़ा गया</string>
     <string name="status_current">अभी यह करें</string>
     <string name="cleanup_step_counter">कदम %1$d / %2$d</string>
 
-    <string name="step_isolate_title">फ़ोन को अलग करें</string>
-    <string name="step_isolate_desc">Airplane मोड चालू करें ताकि सफ़ाई के दौरान यह ऐप आपकी जानकारी न भेज सके।</string>
+    <string name="step_isolate_title">फ़ोन का इंटरनेट बंद करें</string>
+    <string name="step_isolate_desc">Airplane मोड चालू करें, और देख लें कि Wi-Fi भी बंद है। तब सफ़ाई के दौरान यह ऐप आपकी जानकारी नहीं भेज पाएगा।</string>
     <string name="step_isolate_action">Airplane सेटिंग खोलें</string>
     <string name="step_isolate_hint">या ऊपर से नीचे स्वाइप करें और Airplane मोड बटन पर टैप करें।</string>
 
-    <string name="step_accessibility_title">इसकी Accessibility बंद करें</string>
-    <string name="step_accessibility_desc">यह ऐप आपकी स्क्रीन देख सकता है। पहले इसकी Accessibility बंद (OFF) करें।</string>
+    <string name="step_accessibility_title">इसकी Accessibility (सुलभता) बंद करें</string>
+    <string name="step_accessibility_desc">यह ऐप आपकी स्क्रीन देख सकता है। पहले इसकी Accessibility (सुलभता) बंद (OFF) करें।</string>
 
-    <string name="step_admin_title">इसकी एडमिन शक्ति हटाएँ</string>
-    <string name="step_admin_desc">इस ऐप के पास हटाने से रोकने वाली एडमिन शक्ति है। इसे Deactivate करें ताकि आप इसे हटा सकें।</string>
+    <string name="step_admin_title">इसका एडमिन अधिकार हटाएँ</string>
+    <string name="step_admin_desc">इस ऐप के पास हटाने से रोकने वाला एडमिन अधिकार है। इसे Deactivate करें ताकि आप इसे हटा सकें।</string>
 
     <string name="step_uninstall_title">ऐप को हटाएँ</string>
     <string name="step_uninstall_desc">अब इस ऐप को अपने फ़ोन से हटा दें।</string>
@@ -148,15 +147,17 @@
     <string name="uninstall_try_again">फिर से कोशिश करें</string>
     <string name="uninstall_removed">%1$s हटा दिया गया</string>
     <string name="uninstall_removed_announce">%1$s आपके फ़ोन से हटा दिया गया। अगला: अपने खाते सुरक्षित करें।</string>
+    <string name="uninstall_removed_announce_more">%1$s हटा दिया गया। एक और खतरनाक ऐप अभी बाकी है।</string>
 
     <string name="step_secure_title">अपने खातों को सुरक्षित करें</string>
-    <string name="step_secure_desc">किसी दूसरे डिवाइस से, अपने बैंक और UPI के पासवर्ड बदलें। ऐसे किसी भी भुगतान अनुरोध या ऑटो-पे मैंडेट पर नज़र रखें जो आपने नहीं बनाया, और उन्हें रद्द करें।</string>
+    <string name="step_secure_desc">अपने कार्ड पर छपे नंबर पर बैंक को कॉल करें। उनसे UPI और नेट बैंकिंग ब्लॉक करने को कहें, और पूछें कि नया पासवर्ड और UPI PIN कब बनाएँ। जो भुगतान अनुरोध या ऑटो-पे आपने नहीं बनाया, उसे रद्द करें।</string>
 
     <string name="cleanup_done_title">खतरनाक ऐप हट गया है</string>
-    <string name="cleanup_done_desc">बहुत बढ़िया। आख़िरी काम: किसी दूसरे डिवाइस से अपने खातों को सुरक्षित करें।</string>
+    <string name="cleanup_gone_title">%1$s हट गया है</string>
+    <string name="cleanup_done_desc">बहुत बढ़िया। आख़िरी काम: अपने खातों को सुरक्षित करें।</string>
 
     <string name="safe_mode_title">अब भी नहीं हट रहा?</string>
-    <string name="safe_mode_desc">कुछ स्कैम ऐप्स इन स्क्रीनों को रोक देते हैं। अपने फ़ोन को Safe Mode में रीस्टार्ट करें — इससे सभी डाउनलोड किए गए ऐप्स बंद हो जाते हैं ताकि आप इसे हटा सकें। पावर बटन दबाकर रखें, फिर \"Power off\" को तब तक दबाकर रखें जब तक \"Reboot to safe mode\" न दिखे, और OK पर टैप करें।</string>
+    <string name="safe_mode_desc">कुछ स्कैम ऐप्स ये स्क्रीन खुलते ही बंद कर देते हैं। Safe Mode में सभी डाउनलोड किए गए ऐप्स रुक जाते हैं, इसलिए यह ऐप आपको रोक नहीं पाएगा।\n\n1. पावर बटन दबाकर रखें। फिर \"Power off\" को तब तक दबाकर रखें जब तक \"Safe mode\" न दिखे, और OK पर टैप करें। (कुछ फ़ोन में तरीका अलग होता है। मोबाइल की दुकान वाले मदद कर सकते हैं।)\n2. तब सावधान भी बंद रहेगा, इसलिए यह याद रखें: सेटिंग खोलें, फिर Apps, खतरनाक ऐप पर टैप करें, और Uninstall दबाएँ।\n3. फ़ोन को सामान्य तरीके से रीस्टार्ट करें।</string>
 
     <string name="factory_reset_title">आख़िरी उपाय: फ़ैक्टरी रीसेट</string>
     <string name="factory_reset_desc">अगर और कुछ काम न करे, तो फ़ैक्टरी रीसेट फ़ोन को मिटा देता है और ऐप को हटा देता है। पहले अपनी तस्वीरें किसी कंप्यूटर पर बैकअप करें। फिर सेटिंग खोलें और \"Reset\" खोजें।</string>
@@ -168,4 +169,84 @@
     <string name="deeplink_degraded_generic">सटीक स्क्रीन नहीं खुल पाई, इसलिए सेटिंग्स खोल दी है — कृपया वहाँ से ढूँढें।</string>
     <string name="deeplink_degraded_device_admin">सटीक स्क्रीन नहीं खुल पाई। सेटिंग्स में सुरक्षा → डिवाइस एडमिन ऐप्स ढूँढें।</string>
     <string name="deeplink_degraded_autostart">सटीक स्क्रीन नहीं खुल पाई। सेटिंग्स में बैटरी या ऑटो-स्टार्ट ऐप सेटिंग ढूँढें।</string>
+
+    <!-- Welcome page (once, after the language) -->
+    <string name="welcome_title">सावधान इस फ़ोन का ध्यान रखता है</string>
+    <string name="welcome_point_find">OTP और पैसे चुराने वाले स्कैम ऐप्स ढूँढता है</string>
+    <string name="welcome_point_fix">उन्हें हटाने में मदद करता है, एक-एक कदम करके</string>
+    <string name="welcome_point_offline">बिना इंटरनेट काम करता है। आपके फ़ोन से कुछ भी बाहर नहीं जाता।</string>
+    <string name="welcome_alerts_body">अलर्ट चालू करें, ताकि सावधान बंद होने पर भी आपको खतरनाक ऐप की चेतावनी दे सके।</string>
+    <string name="guard_channel_name">हमेशा चालू सुरक्षा</string>
+    <string name="guard_channel_desc">यह शांत सूचना बताती है कि सावधान नज़र रख रहा है। आप इसे छिपा सकते हैं। खतरे की चेतावनी फिर भी आएगी।</string>
+    <string name="guard_title">सावधान पहरे पर है</string>
+    <string name="guard_text">नया ऐप इंस्टॉल होते ही उसकी जाँच होती है।</string>
+    <string name="welcome_guard_note">सावधान की एक छोटी, शांत सूचना हमेशा दिखेगी। इसका मतलब है कि हम पहरे पर हैं।</string>
+    <string name="welcome_start">मेरा फ़ोन जाँचें</string>
+    <string name="alerts_turn_on">अलर्ट चालू करें</string>
+    <string name="not_now">अभी नहीं</string>
+
+    <!-- Home: result summary -->
+    <string name="result_checked_count">%1$d ऐप्स की जाँच हुई</string>
+    <string name="result_only_mild_body">नीचे दिए ऐप्स शायद ठीक हैं, फिर भी एक नज़र डाल लें।</string>
+    <string name="result_partial_title">हम सभी ऐप्स की जाँच नहीं कर पाए</string>
+    <string name="result_fix_one">इसे अभी हटाएँ</string>
+    <string name="result_fix_worst">पहले सबसे खतरनाक ऐप हटाएँ</string>
+    <string name="known_section">ऐप्स जिन्हें आप जानते हैं (%1$d)</string>
+
+    <!-- Home: things that would stop a warning from arriving -->
+    <string name="prot_alerts_title">अलर्ट बंद हैं</string>
+    <string name="prot_alerts_body">अगर इस फ़ोन में कोई स्कैम ऐप आया, तो सावधान आपको चेतावनी नहीं दे पाएगा।</string>
+    <string name="prot_stopped_title">इस फ़ोन ने हमारी बैकग्राउंड जाँच रोक दी</string>
+    <string name="prot_stopped_body">एक दिन या उससे ज़्यादा समय तक सावधान नए स्कैम ऐप्स नहीं ढूँढ पाया। अगली स्क्रीन पर सावधान को ढूँढें और उसे बैकग्राउंड में चलने की अनुमति दें।</string>
+    <string name="prot_battery_title">सुरक्षा चालू रखें</string>
+    <string name="prot_battery_body">बैटरी बचाने के लिए आपका फ़ोन सावधान को रोक सकता है। अगली स्क्रीन पर सावधान को ढूँढें और अनुमति दें।</string>
+    <string name="prot_fix">इसे ठीक करें</string>
+    <string name="prot_later">बाद में</string>
+
+    <!-- Emergency help. 1930 is the national cyber crime helpline (India). -->
+    <string name="help_card_title">कोई फ़ोन पर जल्दी करवा रहा है? पैसे कट गए?</string>
+    <string name="help_card_action">देखें कि अभी क्या करना है</string>
+    <string name="help_title">अभी मदद लें</string>
+    <string name="help_hangup_title">फ़ोन काट दें</string>
+    <string name="help_hangup_body">कोई भी बैंक, पुलिस या कंपनी फ़ोन करके आपसे ऐप इंस्टॉल करने, OTP बताने या कॉल पर बने रहने को नहीं कहती। वीडियो कॉल पर कोई आपको गिरफ़्तार नहीं कर सकता।</string>
+    <string name="help_1930_title">पैसे कट गए? 1930 पर कॉल करें</string>
+    <string name="help_1930_body">यह भारत की राष्ट्रीय साइबर क्राइम हेल्पलाइन है। तुरंत कॉल करें। जितनी जल्दी कॉल करेंगे, पैसे रुकने की उम्मीद उतनी ज़्यादा है।</string>
+    <string name="help_1930_button">1930 पर कॉल करें</string>
+    <string name="help_bank_title">अपने बैंक को कॉल करें</string>
+    <string name="help_bank_body">अपने कार्ड के पीछे छपे नंबर पर ही कॉल करें, किसी के भेजे हुए नंबर पर नहीं। उनसे अपना कार्ड, UPI और नेट बैंकिंग ब्लॉक करने को कहें।</string>
+    <string name="help_app_title">उनका भेजा हुआ ऐप हटाएँ</string>
+    <string name="help_app_body">अगर आपने किसी का भेजा हुआ ऐप इंस्टॉल किया है, तो सावधान उसे ढूँढने और हटाने में मदद करेगा।</string>
+    <string name="help_report_title">शिकायत दर्ज करें</string>
+    <string name="help_report_body">किसी दूसरे फ़ोन या कंप्यूटर पर cybercrime.\u200Bgov.\u200Bin खोलें। मैसेज और स्क्रीनशॉट सबूत के तौर पर संभालकर रखें।</string>
+    <string name="help_airplane_note">Airplane मोड चालू है, इसलिए कॉल नहीं लगेगी। कॉल करने के लिए इसे बंद करें, या किसी दूसरे फ़ोन से कॉल करें।</string>
+    <string name="help_dial_failed">इस फ़ोन से कॉल शुरू नहीं हो पाई। किसी भी फ़ोन से 1930 डायल करें।</string>
+
+    <!-- App detail: extra states -->
+    <string name="detail_installed_when">इंस्टॉल हुआ: %1$s</string>
+    <string name="detail_what_not_yet">यह ऐप स्कैम जैसा लगता है, लेकिन अभी आपका फ़ोन इसके काबू में नहीं है। इसे न खोलें, और यह कुछ भी माँगे तो Allow न दबाएँ। इसे अभी हटा दें।</string>
+    <string name="detail_know_title">क्या आप इस ऐप को जानते हैं?</string>
+    <string name="detail_know_body">हो सकता है यह बिल्कुल ठीक हो। क्या आपने इसे खुद, सोच-समझकर इंस्टॉल किया था?</string>
+    <string name="detail_know_yes">हाँ, यह मेरा जाना-पहचाना ऐप है</string>
+    <string name="detail_know_no">नहीं, इसे हटाने में मदद करें</string>
+    <string name="detail_known_note">आपने कहा था कि आप इस ऐप को जानते हैं। अगर यह बदला या इसे नई शक्तियाँ मिलीं, तो हम फिर बताएँगे।</string>
+    <string name="detail_known_undo">अब मुझे पक्का नहीं पता</string>
+    <string name="detail_gone">यह ऐप अब आपके फ़ोन में नहीं है।</string>
+    <string name="detail_unreadable">हम इस ऐप की जानकारी नहीं पढ़ पाए। इसे देखने या हटाने के लिए इसकी सेटिंग खोलें।</string>
+
+    <!-- Guided cleanup: extra steps -->
+    <string name="step_isolate_skip">यह कदम छोड़ें</string>
+    <string name="step_reconnect_title">Airplane मोड बंद करें</string>
+    <string name="step_reconnect_desc">ऐप हट गया है। Airplane मोड बंद करें ताकि आपके कॉल और मैसेज फिर से चालू हो जाएँ।</string>
+    <string name="cleanup_trouble">अटक गए? ऐप नहीं हट रहा?</string>
+    <string name="cleanup_more_title">एक और खतरनाक ऐप अभी बाकी है</string>
+    <string name="cleanup_more_body">उसे भी हटाएँ। अगर Airplane मोड चालू है, तो उसके हटने तक इसे चालू रखें।</string>
+    <string name="cleanup_finish">फ़ोन दोबारा जाँचें</string>
+    <string name="cleanup_other_app">दूसरा ऐप दिखाएँ</string>
+
+    <!-- Settings: alerts -->
+    <string name="settings_alerts_on">अलर्ट चालू हैं।</string>
+    <string name="settings_version">वर्शन %1$s</string>
+    <string name="test_alert_button">एक टेस्ट अलर्ट भेजें</string>
+    <string name="test_alert_title">यह सिर्फ़ एक टेस्ट है</string>
+    <string name="test_alert_text">इस फ़ोन पर अलर्ट काम कर रहे हैं। कोई खतरनाक ऐप मिला, तो सावधान आपको ऐसे ही चेतावनी देगा।</string>
 </resources>

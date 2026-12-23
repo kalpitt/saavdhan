@@ -48,8 +48,28 @@ class InstallerClassifierTest {
     }
 
     @Test
-    fun `unknown installer is OTHER_STORE`() {
-        assertEquals(InstallSource.OTHER_STORE, InstallerClassifier.classify("com.amazon.venezia"))
+    fun `well-known stores are OTHER_STORE`() {
+        listOf("com.amazon.venezia", "com.sec.android.app.samsungapps", "org.fdroid.fdroid").forEach {
+            assertEquals(it, InstallSource.OTHER_STORE, InstallerClassifier.classify(it))
+        }
+    }
+
+    @Test
+    fun `an app installed by another ordinary app is SIDELOADED (two-stage scam)`() {
+        // The fake wedding invite installs the real spyware: the "installer" is the scam app.
+        assertEquals(InstallSource.SIDELOADED, InstallerClassifier.classify("com.wedding.invite"))
+    }
+
+    @Test
+    fun `an unlisted installer built into the phone is OTHER_STORE (maker's own store)`() {
+        assertEquals(InstallSource.OTHER_STORE, InstallerClassifier.classify("com.maker.store", installerIsSystemApp = true))
+    }
+
+    @Test
+    fun `built-in file openers and installers are SIDELOADED even though they are system apps`() {
+        listOf("com.google.android.apps.nbu.files", "com.android.shell", "com.miui.global.packageinstaller").forEach {
+            assertEquals(it, InstallSource.SIDELOADED, InstallerClassifier.classify(it, installerIsSystemApp = true))
+        }
     }
 
     @Test

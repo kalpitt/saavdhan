@@ -1,7 +1,7 @@
 # 10 — Roadmap
 
 A living plan. Checked = done; unchecked = planned. Order within a phase is rough priority.
-**Last synced:** 2026-07-04, after the v0.6.0 release. See
+**Last synced:** 2026-12-22, during the unreleased work after v0.7.0. See
 [`context/STATE.md`](../context/STATE.md) for "now".
 
 ## Phase 1 — Scanner core ✅ Complete
@@ -161,11 +161,25 @@ sideload lures) — see [`03-detection-rules.md`](03-detection-rules.md) for the
 - [x] **v0.6.0 released** (2026-07-04): versionCode 6, signed APK on GitHub Releases, public
       mirror synced.
 
+## Phase 7 — From beta to everyday app (in progress)
+
+**Goal:** a worried, non-technical person always sees one clear next step.
+
+- [x] **v0.7.0 released** (2026-09-25): working Uninstall button on Android 9+, live removal progress
+- [x] Home checks the phone by itself, says "all clear" or "fix this first", and admits a partial check
+- [x] Welcome page; warnings asked for in context; test alert; notice when the phone stops the checks
+- [x] "I lost money" page: call 1930, call the bank, what not to do
+- [x] "I know this app" for mild findings ([ADR-0015](decisions/0015-user-trust-for-mild-apps.md))
+- [x] Detection gaps: unknown installers, sideloaded SMS readers, disguised letters, Hindi names
+- [x] Always-on protection: new apps checked at install ([ADR-0016](decisions/0016-always-on-protection.md))
+- [x] Play Store icon and feature graphic
+- [ ] Try the new screens and faster alerts on real phones (human)
+
 ## Known limitations to revisit
 
 - Accessibility/Device-Admin deep links open a *list*, not the exact row (Android limit) — the
   overlay coach is our mitigation.
-- Detection is heuristic; brand-new malware avoiding all thirteen signals could be missed.
+- Detection is heuristic; brand-new malware avoiding all fourteen signals could be missed.
   Signature verification and fuzzy impersonation matching close two real gaps, but neither is
   proof.
 - Impersonation list is small and updates only via app releases (we never fetch rules online).

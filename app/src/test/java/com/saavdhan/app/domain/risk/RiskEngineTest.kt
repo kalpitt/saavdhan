@@ -63,7 +63,7 @@ class RiskEngineTest {
         assertEquals(RiskLevel.CRITICAL, result.level)
         assertTrue(RiskSignal.ACCESSIBILITY in result.signals)
         assertTrue(RiskSignal.DEVICE_ADMIN in result.signals)
-        assertTrue(RiskSignal.SMS_ACCESS in result.signals)
+        assertTrue(RiskSignal.SMS_ACCESS_SIDELOADED in result.signals)
     }
 
     @Test
@@ -208,11 +208,34 @@ class RiskEngineTest {
     }
 
     @Test
-    fun `sideloaded plus SMS is SUSPICIOUS`() {
+    fun `sideloaded plus SMS is HIGH (the plain OTP-forwarding scam app)`() {
         val result = RiskEngine.assess(
             app(installSource = InstallSource.SIDELOADED, smsGranted = true)
         )
-        assertEquals(RiskLevel.SUSPICIOUS, result.level)
+        assertEquals(RiskLevel.HIGH, result.level)
+        assertTrue(RiskSignal.SMS_ACCESS_SIDELOADED in result.signals)
+        assertFalse("never both SMS signals", RiskSignal.SMS_ACCESS in result.signals)
+    }
+
+    @Test
+    fun `SMS access from another real store stays LOW`() {
+        val result = RiskEngine.assess(app(installSource = InstallSource.OTHER_STORE, smsGranted = true))
+        assertEquals(RiskLevel.LOW, result.level)
+    }
+
+    @Test
+    fun `a dangerous app with nothing granted yet reports no active powers`() {
+        val fresh = RiskEngine.assess(
+            app(
+                label = "Wedding Invitation",
+                installSource = InstallSource.SIDELOADED,
+                originatingPackage = "com.whatsapp",
+                declaresAccessibilityService = true
+            )
+        )
+        assertEquals(RiskLevel.CRITICAL, fresh.level)
+        assertFalse(fresh.hasActivePowers)
+        assertTrue(RiskEngine.assess(app(installSource = InstallSource.SIDELOADED, accessibility = true)).hasActivePowers)
     }
 
     @Test

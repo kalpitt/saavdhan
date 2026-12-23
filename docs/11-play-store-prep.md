@@ -32,6 +32,14 @@ updates, which matters because detection rules only ship via app updates.
   Device-security apps are an explicitly permitted use case for this permission.
 - **SYSTEM_ALERT_WINDOW** (overlay coach) — no declaration form, but reviewers may ask; the
   in-app flow only requests it optionally, with a plain-language explanation. Fine as is.
+- **Foreground service, type `specialUse`** (always-on protection). Play Console → App content asks
+  for a description, the effect if it is interrupted, and a short video. Re-check the policy first.
+  > Saavdhan warns the user the moment a newly installed app shows the signs of banking-scam
+  > spyware. Android delivers app-install events only to a running app, so a periodic job would
+  > leave a gap of 15 minutes or more, while the scammer is still on the phone with the victim.
+  > The user is told on the welcome screen, and the notification is always visible.
+
+  Video to record: finish the welcome screen, show the notification, install a test app, show the warning.
 - **REQUEST_DELETE_PACKAGES** (Uninstall button) — normal install-time permission; it only lets
   us open the system "Uninstall this app?" dialog, which the user confirms. Not on Play's
   declaration-form list as far as we know — re-check the current Play policy before submitting.
@@ -87,7 +95,7 @@ HOW IT WORKS
 • Scan — checks every installed app for the warning signs of scam spyware: Accessibility abuse,
   Device-Admin abuse, SMS access, sideloading, hidden icons, fake system names.
 • Explain — every verdict lists its reasons in plain words. No black-box AI.
-• Guide — a step-by-step cleanup checklist (isolate the phone → strip the app's powers →
+• Guide — a step-by-step cleanup checklist (cut off the internet → strip the app's powers →
   uninstall → secure your accounts) that ticks itself off as you complete each step.
 • Watch — a background watchdog warns you when a new or changed app looks dangerous.
 
@@ -122,7 +130,7 @@ WhatsApp पर शादी के कार्ड, कूरियर अप�
 • स्कैन — हर installed ऐप में स्कैम स्पाईवेयर के चेतावनी संकेत जाँचता है: Accessibility का
   दुरुपयोग, Device-Admin का दुरुपयोग, SMS access, बाहर से इंस्टॉल, छुपे आइकॉन, नकली सिस्टम नाम।
 • समझाना — हर फ़ैसले के कारण आसान भाषा में बताए जाते हैं। कोई छुपा हुआ AI नहीं।
-• गाइड — कदम-दर-कदम सफ़ाई चेकलिस्ट (फ़ोन को अलग करें → ऐप की शक्तियाँ हटाएँ → uninstall करें →
+• गाइड — कदम-दर-कदम सफ़ाई चेकलिस्ट (फ़ोन का इंटरनेट बंद करें → ऐप की शक्तियाँ हटाएँ → uninstall करें →
   खाते सुरक्षित करें) जो हर कदम पूरा होने पर खुद टिक हो जाती है।
 • निगरानी — बैकग्राउंड वॉचडॉग नए या बदले हुए खतरनाक ऐप पर तुरंत आगाह करता है।
 
@@ -145,10 +153,11 @@ WhatsApp पर शादी के कार्ड, कूरियर अप�
 
 ## 6. Graphic assets still needed (human/design step)
 
-- [ ] App icon 512×512 PNG (export from the launcher icon source).
-- [ ] Feature graphic 1024×500 (simple: teal background, shield, app name EN+HI).
+- [x] App icon 512×512 PNG: [`store-assets/icon-512.png`](store-assets/icon-512.png)
+- [x] Feature graphic 1024×500: [`store-assets/feature-graphic-1024x500.png`](store-assets/feature-graphic-1024x500.png)
 - [ ] At least 2 phone screenshots per language (take from the emulator: home, results,
-      detail with hero card, cleanup checklist — `docs/screenshots/` already has some).
+      detail with hero card, cleanup checklist — `docs/screenshots/` has some, but
+      they show v0.7.0 or older; retake them before submitting a newer version).
 
 ## 7. Release artifact
 

@@ -145,6 +145,10 @@
           <span class="en">Scan results and a snapshot of installed apps' security-relevant settings, so the background watchdog can warn you when something changes.</span>
           <span class="hi">स्कैन के नतीजे और installed ऐप्स की सुरक्षा से जुड़ी सेटिंग्स का एक स्नैपशॉट, ताकि बैकग्राउंड वॉचडॉग किसी बदलाव पर आपको आगाह कर सके।</span>
         </li>
+        <li>
+          <span class="en">Apps you marked as "I know this app", so you are not asked about them again.</span>
+          <span class="hi">वे ऐप्स जिन्हें आपने "मेरा जाना-पहचाना ऐप" बताया, ताकि उनके बारे में दोबारा न पूछा जाए।</span>
+        </li>
       </ul>
       <p>
         <span class="en">This data never leaves the device. Uninstalling Saavdhan deletes all of it. The app also sets <code>allowBackup=false</code>, so this data is not copied into device backups.</span>
@@ -161,6 +165,10 @@
       <div class="inner">
         <span class="en"><b>Notifications</b> (POST_NOTIFICATIONS) — only to warn you when a newly installed or changed app looks dangerous.</span>
         <span class="hi"><b>नोटिफ़िकेशन</b> (POST_NOTIFICATIONS) — सिर्फ़ तब आगाह करने के लिए जब कोई नया या बदला हुआ ऐप खतरनाक लगे।</span>
+      </div>
+      <div class="inner">
+        <span class="en"><b>Always-on protection</b> (FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, RECEIVE_BOOT_COMPLETED) — keeps Saavdhan running, also after a restart, so a new app is checked as soon as it is installed. Android shows a permanent, silent notification while it runs.</span>
+        <span class="hi"><b>हमेशा चालू सुरक्षा</b> (FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE, RECEIVE_BOOT_COMPLETED) — सावधान को चालू रखता है, फ़ोन रीस्टार्ट होने के बाद भी, ताकि नया ऐप इंस्टॉल होते ही उसकी जाँच हो सके। इस दौरान Android एक शांत सूचना हमेशा दिखाता है।</span>
       </div>
       <div class="inner">
         <span class="en"><b>Display over other apps</b> (SYSTEM_ALERT_WINDOW, optional) — powers the on-screen helper that floats step-by-step instructions over the Settings screen while you remove a threat. You can decline it; everything still works.</span>

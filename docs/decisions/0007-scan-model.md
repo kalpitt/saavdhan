@@ -26,6 +26,17 @@ The receiver was removed and replaced with the WorkManager approach above. *(Les
 background behaviour on-device; the docs' "exemption" list does not cover this case the way we
 assumed.)*
 
+## Revision (2026-12-22, after v0.7.0)
+- Home now **checks by itself when opened**. A "Scan" button was a decision the user didn't need.
+- Two best-effort extras sit on top of the 15-minute check: `SettingsTriggerJob`, which Android
+  wakes when Accessibility or notification access changes, and an install receiver registered while
+  our process is alive.
+- The trigger uses Android's `JobScheduler` directly. WorkManager cancelled its own triggered job
+  whenever our process had to be started first (seen on an API 26 emulator).
+- If the background check hasn't run for a long time, Home says so and offers the fix.
+- Still no Accessibility service of our own. The foreground service this ADR avoided was added the
+  same day: see [ADR-0016](0016-always-on-protection.md).
+
 ## Consequences
 - ✅ Reliably catches newly-installed dangerous apps in the background (within the ~15-min periodic
    window) **and** promptly whenever the user opens the app.
